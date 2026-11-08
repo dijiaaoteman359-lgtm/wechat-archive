@@ -1,2 +1,4 @@
-xlsxwriter>=3.0
-zstandard>=0.22
+xlsxwriter==3.3.0
+zstandard==0.25.0
+cryptography==50.0.2
+colorama==0.4.6

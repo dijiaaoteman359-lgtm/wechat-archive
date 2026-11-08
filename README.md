@@ -33,18 +33,35 @@
 ## 环境要求
 
 - Windows 10/11
-- Python 3.10+
+- Python 3.13.16（已验证）；更低版本未经完整验证，wechatauto-replica 要求 Python 3.9+
 - 微信 4.x（xwechat_files 目录结构）
 - 微信需处于登录状态
 
 ## 安装
 
+### 普通用户
+
+双击 `安装依赖.bat`，或手动执行：
+
 ```powershell
-cd D:\项目目录
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-依赖：xlsxwriter、zstandard
+运行时依赖（已固定版本）：
+- xlsxwriter==3.3.0
+- zstandard==0.25.0
+- cryptography==50.0.2
+- colorama==0.4.6
+
+### 开发测试环境
+
+如需运行自动化测试，额外安装：
+
+```powershell
+python -m pip install -r requirements-dev.txt
+```
+
+这会在运行时依赖基础上额外安装 openpyxl==3.1.5（测试用，读回 XLSX 验证导出结果）。
 
 ## 使用方法
 
@@ -99,13 +116,16 @@ python export.py --search "关键词" -s 2026-01-01 -e 2026-06-30
 重制版/
 ├── export.py                 # 主程序（导出 + 搜索入口）
 ├── search.py                 # v1.1 搜索模块
-├── requirements.txt
-├── wechatauto/               # 微信数据库读取
+├── requirements.txt           # 运行时依赖
+├── requirements-dev.txt       # 开发测试依赖（含 openpyxl）
+├── 安装依赖.bat               # 一键安装运行时依赖
+├── 一键导出.bat
+├── wechatauto/               # 微信数据库读取（第三方）
 ├── exporters/
 │   ├── media_archiver.py     # 视频和文件归档
 │   └── xlsx_exporter.py       # XLSX 导出
 ├── analysis/                 # 技术研究和验收报告
-├── _test_*.py                # 测试脚本
+├── _test_*.py                # 自动化测试脚本
 └── 导出结果/                 # 输出目录
 ```
 
@@ -129,7 +149,7 @@ python export.py --search "关键词" -s 2026-01-01 -e 2026-06-30
 
 - 只读取本机微信数据库，不上传任何数据
 - 不修改微信原始数据库和原始附件
-- 不绕过微信加密保护（密钥来自当前登录进程）
+- wechatauto/ 涉及读取微信进程内存获取数据库密钥及 SQLCipher 解密机制，项目尚未完成相关法律、平台规则及分发合规性审查，目前仅作为本地个人工具维护，不适合公开分发完整软件
 
 ## 许可证
 

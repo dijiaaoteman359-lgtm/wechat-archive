@@ -60,7 +60,9 @@ def search_in_chat(db, user, keyword: str, chat_name: str = "",
             if msg_type and m.get("type") != msg_type:
                 continue
             # 关键词匹配（不区分大小写，纯子串）
-            content = m.get("content") or ""
+            content = m.get("content")
+            if not isinstance(content, str):
+                continue
             if kw in content.lower():
                 results.append({
                     "chat": chat_name or user,

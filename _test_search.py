@@ -2,7 +2,7 @@
 """search.py 虚构测试。"""
 import os, sys, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from search import search_in_chat, render_search_html, _ts_to_date
+from search import search_in_chat, search_all_chats, render_search_html, _ts_to_date
 
 # 伪造 db
 class FakeDB:
@@ -88,6 +88,73 @@ render_search_html(r, "script", "_test_search_out2.html")
 with open("_test_search_out2.html", encoding="utf-8") as f:
     h = f.read()
 check("10 HTML转义", "<script>alert" not in h)
+
+# 11. 跨会话搜索
+class MultiChatDB:
+    """模拟多会话数据库。"""
+    def __init__(self):
+        self.chats = {
+            "chat1": [{"local_id": i, "shard": "s1", "type": "文本",
+                        "content": "吃饭了吗" if i < 2 else "天气不错",
+                        "create_time": base_ts + i*1000, "sender_username": "a"}
+                       for i in range(5)],
+            "chat2": [{"local_id": i, "shard": "s2", "type": "文本",
+                        "content": "去吃饭" if i == 0 else "别的",
+                        "create_time": base_ts + i*2000, "sender_username": "b"}
+                       for i in range(3)],
+            "chat3": [{"local_id": i, "shard": "s3", "type": "文本",
+                        "content": "没有关键词",
+                        "create_time": base_ts + i*3000, "sender_username": "c"}
+                       for i in range(3)],
+        }
+    def get_messages(self, user, limit=1000, offset=0):
+        return self.chats[user][offset:offset+limit]
+
+mdb = MultiChatDB()
+chat_list = [
+    {"username": "chat1", "name": "群一"},
+    {"username": "chat2", "name": "群二"},
+    {"username": "chat3", "name": "群三"},
+]
+r = search_all_chats(mdb, "吃饭", chats=chat_list)
+check("11 跨会话命中数", r["matched"] == 3, str(r["matched"]))
+chats_hit = set(x["username"] for x in r["results"])
+check("11b 跨会话不混淆", chats_hit == {"chat1", "chat2"}, str(chats_hit))
+check("11c 跨会话扫描数", r["scanned"] == 11, str(r["scanned"]))
+
+# 12. 异常消息隔离（单条 get_messages 抛异常不中断）
+class BrokenDB:
+    def get_messages(self, user, limit=1000, offset=0):
+        if offset == 0:
+            raise RuntimeError("模拟数据库错误")
+        return []
+r = search_in_chat(BrokenDB(), "u", "测试")
+check("12 异常隔离", r["matched"] == 0 and r["scanned"] == 0)
+
+# 13. 非字符串 content 不崩溃
+class MixedTypeDB:
+    def get_messages(self, user, limit=1000, offset=0):
+        return [
+            {"local_id": 0, "type": "文本", "content": "吃饭了吗", "create_time": base_ts, "sender_username": "a", "shard": "s"},
+            {"local_id": 1, "type": "图片", "content": None, "create_time": base_ts, "sender_username": "a", "shard": "s"},
+            {"local_id": 2, "type": "图片", "content": "", "create_time": base_ts, "sender_username": "a", "shard": "s"},
+            {"local_id": 3, "type": "图片", "content": {"md5": "abc"}, "create_time": base_ts, "sender_username": "a", "shard": "s"},
+            {"local_id": 4, "type": "图片", "content": ["item1", "item2"], "create_time": base_ts, "sender_username": "a", "shard": "s"},
+            {"local_id": 5, "type": "图片", "content": b"\x00\x01", "create_time": base_ts, "sender_username": "a", "shard": "s"},
+            {"local_id": 6, "type": "图片", "content": 12345, "create_time": base_ts, "sender_username": "a", "shard": "s"},
+            {"local_id": 7, "type": "文本", "content": "去吃饭", "create_time": base_ts, "sender_username": "a", "shard": "s"},
+        ]
+r = search_in_chat(MixedTypeDB(), "u", "吃饭")
+check("13 非字符串不崩溃", r["matched"] == 2, str(r["matched"]))
+
+# 14. 跨会话中一个会话有异常，其他会话正常
+class MixedChatDB:
+    def get_messages(self, user, limit=1000, offset=0):
+        if user == "bad":
+            return [{"local_id": 0, "type": "文本", "content": {"weird": 1}, "create_time": base_ts, "sender_username": "x", "shard": "s"}]
+        return [{"local_id": 0, "type": "文本", "content": "正常吃饭", "create_time": base_ts, "sender_username": "y", "shard": "s"}]
+r = search_all_chats(MixedChatDB(), "吃饭", chats=[{"username": "bad", "name": "异常"}, {"username": "good", "name": "正常"}])
+check("14 跨会话异常不扩散", r["matched"] == 1 and r["scanned"] == 2, str(r))
 
 # 清理
 for f in ["_test_search_out.html", "_test_search_out2.html"]:
