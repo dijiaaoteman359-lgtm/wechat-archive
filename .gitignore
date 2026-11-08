@@ -1,0 +1,39 @@
+# 导出结果（含真实聊天记录和媒体文件）
+导出结果/
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 测试临时目录
+_test_xlsx/
+_test_search_out*.html
+
+# 微信数据库和密钥（不提交）
+*.db
+*.key
+
+# 备份文件
+*.bak
+
+# 本地配置
+.env
+config.local.*
+
+# 调试脚本（含真实路径）
+_check_pi.py
+
+# 编辑器
+.vscode/
+.idea/
+
+# 运行日志
+wechatauto_logs/
+
+# 搜索结果输出
+搜索结果_*.html
+
+# 第三方参考资料
+analysis/reference/

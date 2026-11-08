@@ -1,0 +1,55 @@
+微信聊天记录导出助手 - 使用说明
+=================================
+
+功能：导出你自己微信（4.x 版）的本地聊天记录，无条数限制。
+支持格式：HTML（微信样式气泡网页）、TXT、CSV、JSON、XLSX。
+
+【运行前提】
+1. 微信 PC 版已登录（窗口开着即可，无需其他操作）。
+2. 本机已安装 Python 3.9+。
+3. 首次使用前安装依赖（只需一次）：
+     双击 安装依赖.bat
+   或命令行运行：
+     python -m pip install -r requirements.txt
+
+【怎么用】
+方式一（最简单）：双击「一键导出.bat」——导出全部会话为 HTML，
+结果在「导出结果」文件夹，先打开 index.html 查看会话列表。
+
+方式二（命令行，可筛选）：
+  python export.py -l                          # 只列出全部会话
+  python export.py -c 示例联系人               # 只导出某会话（名称/微信号均可）
+  python export.py -c 示例群聊 -f html,xlsx    # 多种格式
+  python export.py -s 2024-01-01 -e 2024-06-30 # 只导出某时间范围
+  python export.py -c 示例群聊 --limit 5000    # 每个会话最多5000条
+  python export.py -o D:\备份\聊天记录          # 指定输出目录
+
+方式三（搜索，v1.1 新增）：
+  python export.py --search 关键词             # 跨全部会话搜索
+  python export.py -c 示例群聊 --search 关键词 # 指定会话搜索
+  python export.py --search 关键词 -s 2026-01-01 -e 2026-06-30  # 按时间范围搜索
+
+常用参数：
+  -c  会话筛选（可重复，模糊匹配名称/微信号）
+  -f  格式，逗号分隔：html,txt,csv,json,xlsx（默认 html）
+  --search  搜索关键词（搜索模式，不导出）
+  -s / -e  起始/结束日期 YYYY-MM-DD
+  --limit  每会话最大条数
+  -o  输出目录（默认：本目录\导出结果）
+  -l  只列会话
+
+【说明】
+- 首次运行会从微信进程内存提取密钥并解密数据库（约1-2分钟），
+  之后有本地缓存，秒级完成。
+- 密钥只在本机使用，导出结果存放在你自己电脑上。
+- 仅支持导出你自己的微信数据，请勿用于他人账号。
+- 多账号登录时自动选择最近使用的账号；如需指定，
+  用  --account wxid_xxxx  （或目录名）。
+
+【目录结构】
+  wechatauto\        读取/解密核心（Apache-2.0，来自 wechatauto-replica）
+  export.py          导出主程序（本工具，MIT）
+  search.py          搜索模块（本工具，MIT）
+  一键导出.bat       双击运行
+  安装依赖.bat       首次安装依赖
+  导出结果\          导出产物

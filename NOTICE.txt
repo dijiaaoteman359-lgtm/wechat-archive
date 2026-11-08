@@ -1,0 +1,12 @@
+NOTICE
+======
+
+本项目中的 wechatauto\ 目录（db.py / logger.py / param.py）来自第三方开源项目
+wechatauto-replica v1.2.9（作者：fanyuantaier，https://pypi.org/project/wechatauto-replica/），
+采用 Apache-2.0 许可证，许可证文件见 wechatauto/LICENSE。
+本地代码与 v1.2.9 发行版逐文件一致，未做修改。
+
+export.py、search.py、exporters/ 等本项目自研代码按 MIT License 发布（见根目录 LICENSE）。
+
+微信聊天记录导出助手仅用于导出你自己的微信本地数据。
+请遵守所在地区的法律法规与微信用户协议，勿用于他人账号或非法用途。
