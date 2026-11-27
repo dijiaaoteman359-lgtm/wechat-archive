@@ -22,7 +22,8 @@
 ### 方式二：源码运行
 
 ```powershell
-cd D:\微信\聊天记录导出助手\02_源码与工具\重制版
+git clone https://github.com/dijiaaoteman359-lgtm/wechat-archive.git
+cd wechat-archive
 python -m pip install -r requirements-gui.txt
 python -m gui.main
 ```
@@ -49,7 +50,7 @@ python export.py -c "群聊名称" -f html,xlsx      # 指定会话、多种格�
 python export.py -s 2024-01-01 -e 2024-06-30     # 日期范围
 python export.py --search "关键词"                # 跨会话搜索
 python export.py -c "群聊名称" --search "关键词"   # 指定会话搜索
-python export.py --dbdir "D:\微信\聊天记录\xwechat_files" --account 账号目录名
+python export.py --dbdir "D:\path\to\xwechat_files" --account 账号目录名
 ```
 
 常用参数：
@@ -93,9 +94,9 @@ python export.py --dbdir "D:\微信\聊天记录\xwechat_files" --account 账号
 构建 APK：
 
 ```powershell
-$env:JAVA_HOME = "D:\IDEA\JDK17"
-cd D:\微信\聊天记录导出助手\02_源码与工具\重制版\mobile_android
-& "C:\Users\<用户名>\.gradle\wrapper\dists\gradle-8.7-bin\<hash>\gradle-8.7\bin\gradle.bat" assembleRelease --no-daemon
+$env:JAVA_HOME = "<JDK17安装目录>"
+cd mobile_android
+& "$env:USERPROFILE\.gradle\wrapper\dists\gradle-8.7-bin\<hash>\gradle-8.7\bin\gradle.bat" assembleRelease --no-daemon
 ```
 
 产物为 `app\build\outputs\apk\release\app-release.apk`；本地演示包使用 debug 签名，可直接侧载安装。当前构建使用 `compileSdk 34`、`minSdk 26`、`targetSdk 34`。
@@ -119,24 +120,26 @@ cd D:\微信\聊天记录导出助手\02_源码与工具\重制版\mobile_androi
 ├── export.py                    # 命令行导出/搜索入口
 ├── search.py                    # 搜索核心
 ├── exporters/                   # XLSX 与媒体归档
-├── wechatauto/                  # 微信数据库读取核心（第三方，Apache-2.0）
 ├── assets/                      # 应用图标与界面辅助图标
 ├── mobile_android/              # Android 手机阅读版（原生 Java，无 AndroidX）
 ├── tests/                       # 29 个独立验收脚本与全量回归入口
 ├── docs/                        # 使用说明、变更记录、分析资料与验收记录
 ├── scripts/                     # 依赖安装与一键导出入口
 ├── packaging/                   # PyInstaller 配置与版本资源
-├── requirements.txt             # 命令行运行依赖
+├── requirements.txt             # 命令行运行依赖（含 wechatauto-replica）
 ├── requirements-gui.txt         # GUI 运行依赖
 └── requirements-dev.txt         # 测试依赖（含 openpyxl）
 ```
+
+> 公开仓库不提交本地第三方目录 `wechatauto/`；运行 `python -m pip install -r requirements.txt` 后由 `wechatauto-replica` 包提供。
 
 ## 开发与测试
 
 构建环境为 Python 3.11.6、PySide6 6.12.0、Windows 11。
 
 ```powershell
-cd D:\微信\聊天记录导出助手\02_源码与工具\重制版
+git clone https://github.com/dijiaaoteman359-lgtm/wechat-archive.git
+cd wechat-archive
 python -m pip install -r requirements-dev.txt
 
 $env:QT_QPA_PLATFORM = "offscreen"
@@ -159,7 +162,7 @@ v1.3.2 全量回归日志保存在 `reports\test_run_v1.3.2_wechat_archive.log`�
 ## 打包
 
 ```powershell
-cd D:\微信\聊天记录导出助手\02_源码与工具\重制版
+cd wechat-archive
 .venv-build\Scripts\pyinstaller.exe -y --clean packaging\WeChatExportTool.spec
 ```
 
@@ -171,7 +174,7 @@ cd D:\微信\聊天记录导出助手\02_源码与工具\重制版
 - 不修改微信原始数据库、原始附件或微信配置。
 - 导出写入独立目录；成功后才把 `.partial` 临时目录替换为正式目录。
 - 数据库密钥只在本机内存中使用；工具不提供账号登录、发送消息或云同步能力。
-- `wechatauto/` 通过读取微信进程内存获取数据库密钥，仅适用于导出用户自己的数据。请遵守微信软件许可协议和当地法律法规。
+- `wechatauto` 依赖通过读取微信进程内存获取数据库密钥，仅适用于导出用户自己的数据。请遵守微信软件许可协议和当地法律法规。
 
 ## 已知限制
 
@@ -186,7 +189,7 @@ cd D:\微信\聊天记录导出助手\02_源码与工具\重制版
 
 本项目自研代码采用 MIT License（见根目录 `LICENSE`）。
 
-第三方依赖 [wechatauto-replica](https://pypi.org/project/wechatauto-replica/) v1.2.9（作者：fanyuantaier）采用 Apache-2.0；许可证文件位于 `wechatauto/LICENSE`。
+第三方依赖 [wechatauto-replica](https://pypi.org/project/wechatauto-replica/) v1.2.9（作者：fanyuantaier）采用 Apache-2.0；许可证随 PyPI 包分发，版本信息见上方链接。
 
 ## 免责声明
 
