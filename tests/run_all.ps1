@@ -1,6 +1,7 @@
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
-$python = Join-Path $root '.venv-build\Scripts\python.exe'
+$python = Join-Path $root '.venv\Scripts\python.exe'
+if (-not (Test-Path -LiteralPath $python)) { $python = Join-Path $root '.venv-build\Scripts\python.exe' }
 if (-not (Test-Path -LiteralPath $python)) { $python = 'python' }
 $logDir = Join-Path $PSScriptRoot 'logs'
 New-Item -ItemType Directory -Path $logDir -Force | Out-Null

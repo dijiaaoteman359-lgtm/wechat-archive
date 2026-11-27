@@ -1,0 +1,2572 @@
+# v1.3.2 paperfish regression @ 2026-11-27 21:08:26
+
+==== _test_data_source_e1.py ====
+
+[测试 1] Fake 适配器 ChatDataSource 契约
+  OK  1.1 结构上满足 ChatDataSource
+  OK  1.2 具备 list_message_chats
+  OK  1.3 具备 get_messages
+  OK  1.4 返回 list[dict]
+  OK  1.5 username 已 strip 规范化
+  OK  1.6 username 唯一
+  OK  1.7 有效会话集合符合预期
+  OK  1.8 无空白/空 username
+
+[测试 2] 工厂策略与实际行为一致
+  OK  2.1 隔离工厂声明 isolated
+  OK  2.2 共享工厂声明 shared
+  OK  2.3 隔离工厂两次 create 为不同实例
+  OK  2.4 共享工厂两次 create 为同一实例
+  OK  2.5 隔离工厂满足 DataSourceFactory 结构
+  OK  2.6 共享工厂满足 DataSourceFactory 结构
+
+[测试 3] 隔离工厂并发 create
+  OK  3.1 并发 create 无异常
+  OK  3.2 并发取得两个实例
+  OK  3.3 并发实例互不相同
+  OK  3.4 适配层未导入 GUI 控件/Worker 依赖
+
+[测试 4] 独立替身消费者引用隔离
+  OK  4.1 两个消费者各自取得实例
+  OK  4.2 隔离策略下未跨任务借用引用
+  OK  4.3 消费者未直接持有工厂外的数据源实例
+
+[测试 5] 共享实例安全属性
+  OK  5.1 共享实例不提供 close
+  OK  5.2 内部会话为元组（不可变序列）
+  OK  5.3 内部消息为元组
+  OK  5.4 诊断结构为 frozen dataclass
+  OK  5.5 返回列表为防御性拷贝，不影响内部状态
+  OK  5.6 无外部资源/游标/可变缓存属性
+  OK  5.7 实例不绑定特定线程
+
+[测试 6] 共享例外替身消费者
+  OK  6.1 共享策略下两消费者取得同一对象
+  OK  6.2 每个消费者均通过自身 create 取得引用
+
+[测试 7] 默认隔离策略
+  OK  7.1 默认隔离返回不同实例
+  OK  7.2 隔离实例列表内容一致但相互独立
+  OK  7.3 修改一方返回列表不影响另一方
+
+[测试 8] 普通接口与 search.py 兼容
+  OK  8.1 普通接口返回 list[dict]
+  OK  8.2 每条含 username 与 name
+  OK  8.3 普通接口不返回诊断对象
+  OK  8.4 search_all_chats 可基于普通接口运行
+  OK  8.5 命中 u1 一条
+  OK  8.6 无失败会话
+  OK  8.7 消息字段兼容 search.py 读取键
+
+[测试 9] 诊断接口五类统计
+  OK  9.1 返回二元组（列表, 诊断结构）
+  OK  9.2 invalid_records 准确
+  OK  9.3 invalid_username 准确
+  OK  9.4 duplicate_username 准确
+  OK  9.5 invalid_name 准确
+  OK  9.6 invalid_message_count 准确
+  OK  9.7 total 为五类之和
+  OK  9.8 统计字段均为非负整数且排除 bool
+  OK  9.9 诊断接口结构具备可调用诊断方法
+
+[测试 10] 两接口有效会话集合一致
+  OK  10.1 两接口 username 集合一致
+  OK  10.2 两接口展示名一致
+  OK  10.3 两接口 message_count 一致
+
+[测试 11] 普通接口嵌套可变对象防御性拷贝
+  OK  11.1 普通接口二次读取嵌套 md5 未被污染
+
+[测试 12] 诊断接口嵌套可变对象防御性拷贝
+  OK  12.1 诊断接口二次读取嵌套 md5 未被污染
+
+[测试 13] 共享消费者嵌套数据互不污染
+  OK  13.1 消费者 A 修改返回数据不影响消费者 B 再次读取
+  OK  13.2 两消费者为同一共享对象
+
+[测试 14] 共享工厂并发 create 与并发读取
+  OK  14.1 共享工厂并发 create 无异常
+  OK  14.2 两线程均取得实例
+  OK  14.3 并发取得实例身份相同（shared）
+  OK  14.4 并发读取会话列表无异常且内容一致
+  OK  14.5 并发读取消息无异常且未互相污染
+  OK  14.6 并发读取未导入 GUI/Worker
+
+[静态约束] 关闭能力运行时检查
+  OK  S.1 ClosableDataSource 未被声明为 runtime_checkable
+  OK  S.2 Fake 共享/隔离实例无可调用 close（由 getattr+callable 判断）
+
+结果: 64 passed, 0 failed
+
+==== _test_e5_cleanup_fallback.py ====
+测试开始时间: 2026-11-27 21:08:27
+Python: 3.11.6 (tags/v3.11.6:8b6ee5b, Oct  2 2023, 14:57:12) [MSC v.1935 64 bit (AMD64)]
+QT_QPA_PLATFORM=offscreen GUI_TEST_MODE=1
+主线程 ident=27548
+
+=== S1 SearchWorker close失败 + log失败 → 记录成功 ===
+  OK  S1 Worker 真实 start() 启动
+  OK  S1 wait(5000) 成功
+  OK  S1 isFinished() 为真
+  OK  S1 QThread.finished 恰好一次
+  OK  S1 Factory.create 恰好一次
+  OK  S1 close() 恰好一次
+  OK  S1 create/close 线程 ID 一致
+  OK  S1 close() 在 Worker 工作线程内
+  OK  S1 BrokenLog.emit 恰好一次
+  OK  S1 cleanup_errors 恰好一项
+  OK  S1 记录项是原始 close 异常
+  OK  S1 生产记录器 append 恰好一次
+  OK  S1 finished_ok 恰好一次
+  OK  S1 failed 未发出
+  OK  S1 cancelled 未发出
+  OK  S1 result_ready 恰好一次
+[证据] S1 main=27548 create_thread=5348 close_thread=5348 create_calls=1 close_calls=1 log_emit=1 qthread_finished=1 finished_ok=1 failed=0 cancelled=0 cleanup_errors=1 record_calls=1
+  OK  S1 清理时线程已结束
+--- S1 SearchWorker close失败 + log失败 → 记录成功: 17 passed, 0 failed ---
+
+=== S2 SearchWorker close失败 + log失败 + 记录器失败 → 最末级吞掉 ===
+  OK  S2 Worker 真实 start() 启动
+  OK  S2 wait(5000) 成功
+  OK  S2 isFinished() 为真
+  OK  S2 QThread.finished 恰好一次
+  OK  S2 Factory.create 恰好一次
+  OK  S2 close() 恰好一次
+  OK  S2 create/close 线程 ID 一致
+  OK  S2 close() 在 Worker 工作线程内
+  OK  S2 BrokenLog.emit 恰好一次
+  OK  S2 注入记录器恰好一次
+  OK  S2 记录器收到原始 close 异常
+  OK  S2 cleanup_errors 为空
+  OK  S2 finished_ok 恰好一次
+  OK  S2 failed 未发出
+  OK  S2 cancelled 未发出
+  OK  S2 result_ready 恰好一次
+[证据] S2 main=27548 create_thread=13976 close_thread=13976 create_calls=1 close_calls=1 log_emit=1 qthread_finished=1 finished_ok=1 failed=0 cancelled=0 cleanup_errors=0 record_calls=1
+  OK  S2 清理时线程已结束
+--- S2 SearchWorker close失败 + log失败 + 记录器失败 → 最末级吞掉: 17 passed, 0 failed ---
+
+=== L1 ChatListLoader close失败 + log失败 → 记录成功 ===
+  OK  L1 Loader 真实 start() 启动
+  OK  L1 wait(5000) 成功
+  OK  L1 isFinished() 为真
+  OK  L1 QThread.finished 恰好一次
+  OK  L1 Factory.create 恰好一次
+  OK  L1 close() 恰好一次
+  OK  L1 create/close 线程 ID 一致
+  OK  L1 close() 在 Loader 工作线程内
+  OK  L1 BrokenLog.emit 恰好一次
+  OK  L1 cleanup_errors 恰好一项
+  OK  L1 记录项是原始 close 异常
+  OK  L1 生产记录器 append 恰好一次
+  OK  L1 chats_ready 恰好一次
+  OK  L1 load_failed 未发出
+[证据] L1 main=27548 create_thread=4092 close_thread=4092 create_calls=1 close_calls=1 log_emit=1 qthread_finished=1 chats_ready=1 load_failed=0 cleanup_errors=1 record_calls=1
+  OK  L1 清理时线程已结束
+--- L1 ChatListLoader close失败 + log失败 → 记录成功: 15 passed, 0 failed ---
+
+=== L2 ChatListLoader close失败 + log失败 + 记录器失败 → 最末级吞掉 ===
+  OK  L2 Loader 真实 start() 启动
+  OK  L2 wait(5000) 成功
+  OK  L2 isFinished() 为真
+  OK  L2 QThread.finished 恰好一次
+  OK  L2 Factory.create 恰好一次
+  OK  L2 close() 恰好一次
+  OK  L2 create/close 线程 ID 一致
+  OK  L2 close() 在 Loader 工作线程内
+  OK  L2 BrokenLog.emit 恰好一次
+  OK  L2 注入记录器恰好一次
+  OK  L2 记录器收到原始 close 异常
+  OK  L2 cleanup_errors 为空
+  OK  L2 chats_ready 恰好一次
+  OK  L2 load_failed 未发出
+[证据] L2 main=27548 create_thread=20056 close_thread=20056 create_calls=1 close_calls=1 log_emit=1 qthread_finished=1 chats_ready=1 load_failed=0 cleanup_errors=0 record_calls=1
+  OK  L2 清理时线程已结束
+--- L2 ChatListLoader close失败 + log失败 + 记录器失败 → 最末级吞掉: 15 passed, 0 failed ---
+  OK  全局：无遗留运行中的 QThread
+
+== 分项结果 ==
+S1 SearchWorker close失败 + log失败 → 记录成功 | 通过 17 | 失败 0
+S2 SearchWorker close失败 + log失败 + 记录器失败 → 最末级吞掉 | 通过 17 | 失败 0
+L1 ChatListLoader close失败 + log失败 → 记录成功 | 通过 15 | 失败 0
+L2 ChatListLoader close失败 + log失败 + 记录器失败 → 最末级吞掉 | 通过 15 | 失败 0
+
+总计: 65 passed, 0 failed, 0 skipped
+测试结束时间: 2026-11-27 21:08:27
+耗时: 0.01s
+
+==== _test_e5_factory_worker_contract.py ====
+测试开始时间: 2026-11-27 21:08:27
+Python: 3.11.6 (tags/v3.11.6:8b6ee5b, Oct  2 2023, 14:57:12) [MSC v.1935 64 bit (AMD64)]
+QT_QPA_PLATFORM=offscreen GUI_TEST_MODE=1
+主线程 ident=25148
+
+=== 测试 72：工厂缺少 create 属性 ===
+  OK  前置：工厂确实没有 create 属性
+  OK  前置：工厂 create 不可调用（getattr 返回 None）
+  OK  构造 SearchPage 未抛异常（真实构造函数路径）
+  OK  测试72 页面状态为 CONFIG_ERROR
+  OK  测试72 _loader is None
+  OK  测试72 _worker is None
+  OK  测试72 搜索按钮禁用
+  OK  测试72 会话下拉框禁用
+  OK  测试72 取消按钮禁用
+  OK  测试72 导出按钮禁用
+  OK  测试72 未创建 Loader（受控构造计数器）
+  OK  测试72 未调用 _start_loader()（直接方法计数）
+  OK  测试72 未进入 _start_loader()
+  OK  测试72 页面无 QThread 子对象
+  OK  测试72 未调用工厂 create()
+  [证据] 测试72 state=CONFIG_ERROR LoaderSpy.calls=0 StartLoaderSpy.calls=0 QThread子对象=0 _loader=None _worker=None search_btn=False chat_combo=False cancel_btn=False export_btn=False
+--- 测试 72：工厂缺少 create 属性: 15 passed, 0 failed ---
+
+=== 测试 73：create 存在但不可调用 ===
+  OK  前置：工厂存在 create 属性
+  OK  前置：create 存在但不可调用
+  OK  构造未抛 TypeError（未执行 create() 调用）
+  OK  测试73 页面状态为 CONFIG_ERROR
+  OK  测试73 _loader is None
+  OK  测试73 _worker is None
+  OK  测试73 搜索按钮禁用
+  OK  测试73 会话下拉框禁用
+  OK  测试73 取消按钮禁用
+  OK  测试73 导出按钮禁用
+  OK  测试73 未创建 Loader（受控构造计数器）
+  OK  测试73 未调用 _start_loader()（直接方法计数）
+  OK  测试73 未进入 _start_loader()
+  OK  测试73 页面无 QThread 子对象
+  OK  测试73 未调用工厂 create()
+  [证据] 测试73 state=CONFIG_ERROR LoaderSpy.calls=0 StartLoaderSpy.calls=0 QThread子对象=0 _loader=None _worker=None search_btn=False chat_combo=False cancel_btn=False export_btn=False
+  OK  测试73 构造后 create 属性值未被改写
+--- 测试 73：create 存在但不可调用: 16 passed, 0 failed ---
+
+=== 测试 90①：create 属性 getter 抛异常 ===
+  OK  SearchPage 构造不向外传播 getter 异常
+  OK  getter 被读取一次
+  OK  getter 记录的线程为 GUI 主线程
+  OK  主线程只读取属性，未执行 create() 方法
+  OK  页面状态为 CONFIG_ERROR
+  OK  _loader is None
+  OK  _worker is None
+  OK  未创建 Loader（受控构造计数器）
+  OK  未调用 _start_loader()（直接方法计数）
+  OK  页面无 QThread 子对象
+  OK  搜索按钮处于配置错误禁用状态
+  OK  会话下拉框处于配置错误禁用状态
+  OK  取消按钮处于配置错误禁用状态
+  OK  导出按钮处于配置错误禁用状态
+  [证据] state=CONFIG_ERROR LoaderSpy.calls=0 StartLoaderSpy.calls=0 QThread子对象=0 _loader=None _worker=None getter_calls=1 getter_thread=25148 main=25148 create_calls=0
+--- 测试 90①：create 属性 getter 抛异常: 14 passed, 0 failed ---
+
+=== 测试 84：数据源缺少 list_message_chats ===
+  OK  前置：NoListDataSource 有可调用 get_messages
+  OK  前置：NoListDataSource 完全没有 list_message_chats
+  OK  前置：NoListDataSource 有可调用 close
+  OK  Worker 构造接收 chats=None
+  OK  工厂 create() 恰好调用一次
+  OK  工厂创建动作发生在 Worker 工作线程
+  OK  Worker 工作线程不是 GUI 主线程
+  OK  list_message_chats 缺失导致失败
+  OK  failed 信号恰好发射一次（无重复）
+  OK  错误信息识别 list_message_chats 契约问题
+  OK  错误信息明确指出缺少可调用接口
+  OK  finished_ok 没有发射
+  OK  cancelled 没有发射
+  OK  result_ready 没有发射
+  OK  search_all_chats 调用次数为零
+  OK  get_messages 实际调用次数为零（接口验证先于服务层执行）
+  OK  已创建的数据源进入 finally 清理
+  OK  close() 恰好执行一次
+  OK  close() 与 create() 在同一工作线程执行
+  OK  线程最终自然结束
+  OK  worker.wait(timeout) 返回成功
+  OK  结束后 wait(0) 立即成功（无需再等待）
+  OK  未使用 QThread.terminate()
+  [证据] main=25148 create_thread=9272 close_thread=9272 create_calls=1 close_calls=1 get_calls=0 service_calls=0 wait=True isFinished=True failed=['数据源缺少可调用的 list_message_chats'] finished_ok=0 cancelled=0 result_ready=0
+  OK  84-15 清理后线程已结束且 wait 确认
+--- 测试 84：数据源缺少 list_message_chats: 24 passed, 0 failed ---
+
+== 分项结果 ==
+测试 72：工厂缺少 create 属性 | 断言 15 | 通过 15 | 失败 0
+测试 73：create 存在但不可调用 | 断言 16 | 通过 16 | 失败 0
+测试 90①：create 属性 getter 抛异常 | 断言 14 | 通过 14 | 失败 0
+测试 84：数据源缺少 list_message_chats | 断言 24 | 通过 24 | 失败 0
+
+总计: 69 passed, 0 failed, 0 skipped
+测试结束时间: 2026-11-27 21:08:27
+耗时: 0.01s
+
+==== _test_e5_fake_integration.py ====
+
+[test_t69_data_scope]
+  OK  test_t69_data_scope 69A-1
+  OK  test_t69_data_scope 69A-2
+  OK  test_t69_data_scope 69A-3
+  OK  test_t69_data_scope 69A-4
+  OK  test_t69_data_scope 69A-5
+  OK  test_t69_data_scope 69A-6
+  OK  test_t69_data_scope 69A-7
+  OK  test_t69_data_scope 69A-8
+  OK  test_t69_data_scope 69A-9
+  OK  test_t69_data_scope 69A-10
+  OK  test_t69_data_scope 69B-1
+  OK  test_t69_data_scope 69B-2
+  OK  test_t69_data_scope 69B-3
+  OK  test_t69_data_scope 69B-4
+  OK  test_t69_data_scope 69B-5
+  OK  test_t69_data_scope 69B-6
+  OK  test_t69_data_scope 69B-7
+  OK  test_t69_data_scope 69B-8
+  OK  test_t69_data_scope 69B-9
+  OK  test_t69_data_scope 69B-10
+  OK  test_t69_data_scope 69B-11
+  OK  test_t69_data_scope 69B-12
+  OK  test_t69_data_scope 69B-13
+
+[test_t71_isolated_success]
+  OK  test_t71_isolated_success 71A-1
+  OK  test_t71_isolated_success 71A-2
+  OK  test_t71_isolated_success 71A-3
+  OK  test_t71_isolated_success 71A-4
+  OK  test_t71_isolated_success 71A-5
+  OK  test_t71_isolated_success 71A-6
+  OK  test_t71_isolated_success 71A-7
+  OK  test_t71_isolated_success 71A-8
+  OK  test_t71_isolated_success 71A-9
+  OK  test_t71_isolated_success 71A-10
+  OK  test_t71_isolated_success 71A-11
+  OK  test_t71_isolated_success 71A-12
+  OK  test_t71_isolated_success 71A-13
+  OK  test_t71_isolated_success 71A-14
+  OK  test_t71_isolated_success 71A-15
+  OK  test_t71_isolated_success 71A-16
+  OK  test_t71_isolated_success 71A-17
+  OK  test_t71_isolated_success 71A-18
+  OK  test_t71_isolated_success 71A-19
+  OK  test_t71_isolated_success 71A-20
+  OK  test_t71_isolated_success 71A-21
+  OK  test_t71_isolated_success 71A-22
+
+[test_t71_shared_success]
+  OK  test_t71_shared_success 71B-1
+  OK  test_t71_shared_success 71B-2
+  OK  test_t71_shared_success 71B-3
+  OK  test_t71_shared_success 71B-4
+  OK  test_t71_shared_success 71B-5
+  OK  test_t71_shared_success 71B-6
+  OK  test_t71_shared_success 71B-7
+  OK  test_t71_shared_success 71B-8
+  OK  test_t71_shared_success 71B-9
+  OK  test_t71_shared_success 71B-10
+  OK  test_t71_shared_success 71B-11
+  OK  test_t71_shared_success 71B-12
+  OK  test_t71_shared_success 71B-13
+  OK  test_t71_shared_success 71B-14
+  OK  test_t71_shared_success 71B-15
+  OK  test_t71_shared_success 71B-16
+  OK  test_t71_shared_success 71B-17
+  OK  test_t71_shared_success 71B-18
+  OK  test_t71_shared_success 71B-19
+  OK  test_t71_shared_success 71B-20
+  OK  test_t71_shared_success 71B-21
+  OK  test_t71_shared_success 71B-22
+  OK  test_t71_shared_success 71B-23
+  OK  test_t71_shared_success 71B-24
+  OK  test_t71_shared_success 71B-25
+  OK  test_t71_shared_success 71B-26
+  OK  test_t71_shared_success 71B-27
+
+[test_t71_page_close_loader]
+  OK  test_t71_page_close_loader 71C-1
+  OK  test_t71_page_close_loader 71C-2
+  OK  test_t71_page_close_loader 71C-3
+  OK  test_t71_page_close_loader 71C-4
+  OK  test_t71_page_close_loader 71C-5
+  OK  test_t71_page_close_loader 71C-6
+  OK  test_t71_page_close_loader 71C-7
+  OK  test_t71_page_close_loader 71C-8
+  OK  test_t71_page_close_loader 71C-9
+  OK  test_t71_page_close_loader 71C-10
+  OK  test_t71_page_close_loader 71C-11
+  OK  test_t71_page_close_loader 71C-12
+  OK  test_t71_page_close_loader 71C-13
+  OK  test_t71_page_close_loader 71C-14
+  OK  test_t71_page_close_loader 71C-15
+
+[test_t71_page_close_worker]
+  OK  test_t71_page_close_worker 71D-0
+  OK  test_t71_page_close_worker 71D-0A
+  OK  test_t71_page_close_worker 71D-1
+  OK  test_t71_page_close_worker 71D-8
+  OK  test_t71_page_close_worker 71D-2
+  OK  test_t71_page_close_worker 71D-3
+  OK  test_t71_page_close_worker 71D-4
+  OK  test_t71_page_close_worker 71D-5
+  OK  test_t71_page_close_worker 71D-6
+  OK  test_t71_page_close_worker 71D-7
+  OK  test_t71_page_close_worker 71D-9
+  OK  test_t71_page_close_worker 71D-10
+  OK  test_t71_page_close_worker 71D-11
+  OK  test_t71_page_close_worker 71D-12
+  OK  test_t71_page_close_worker 71D-13
+  OK  test_t71_page_close_worker 71D-14
+  OK  test_t71_page_close_worker 71D-15
+  OK  test_t71_page_close_worker 71D-16
+  OK  test_t71_page_close_worker 71D-17
+  OK  test_t71_page_close_worker 71D-18
+  OK  test_t71_page_close_worker 71D-19
+  OK  test_t71_page_close_worker 71D-20
+  OK  test_t71_page_close_worker 71D-21
+
+===== E5 fake integration summary =====
+test_t69_data_scope: 23 passed, 0 failed
+test_t71_isolated_success: 22 passed, 0 failed
+test_t71_shared_success: 27 passed, 0 failed
+test_t71_page_close_loader: 15 passed, 0 failed
+test_t71_page_close_worker: 23 passed, 0 failed
+TOTAL: 110 passed, 0 failed
+
+==== _test_e5_mainwindow_close_coordination.py ====
+E5-GAP-03 MainWindow 后台任务关闭协调补测
+QT_QPA_PLATFORM=offscreen GUI_TEST_MODE=1
+
+[T59] 未请求关闭时的后台状态通知
+  OK  真实 Loader 已启动并进入阻塞点
+  OK  构造后未请求关闭
+  OK  构造后未批准关闭
+  OK  构造后无 closeEvent 记录
+  OK  SearchPage 信号未触发关闭重评估
+  OK  ExportPage 信号未触发关闭重评估
+  OK  无关闭批准排队
+  OK  未调用 closeEvent
+  OK  窗口仍可见
+  OK  _close_requested 仍为 False
+  OK  _close_approved 仍为 False
+  OK  无 accepted 关闭事件
+  OK  无 rejected 关闭事件
+  OK  Loader 未因状态通知提前结束
+  [EVIDENCE] T59_no_close recheck_calls=0 recheck_scheduled=False close_records=0 requested=False approved=False accepted=0 rejected=0 visible=True loader_running=True
+  [WAIT] class=ChatListLoader timeout_ms=5000 wait_return=True isFinished=True isRunning=False
+
+[T62] Loader 和 Worker 同时运行时发起关闭
+  OK  Loader 是真实 ChatListLoader 且已启动
+  OK  Worker 是真实 SearchWorker 且 started 信号已到
+  OK  Loader 已进入真实数据源 list_message_chats 阻塞点
+  OK  Worker 已进入真实数据源 list_message_chats 阻塞点
+  OK  Factory create() 两次，分别来自后台线程
+  OK  Loader/Worker 数据源角色正确
+  OK  两个线程同时在运行
+  OK  SearchPage 双记录均在册
+  [EVIDENCE] two_task_setup main_thread=19464 loader_thread=20176 worker_thread=5668 create_threads=[20176, 5668] loader_running=True worker_running=True loader_reference=True worker_reference=True
+  OK  首次 close() 返回 False（事件被拒绝）
+  OK  首次关闭确被拒绝
+  OK  首次关闭后 _close_requested=True
+  OK  首次关闭后 _close_approved=False
+  OK  首次关闭后窗口仍可见
+  OK  Loader 收到一次真实 cancel()
+  OK  Worker 收到一次真实 cancel()
+  OK  Loader 协作取消事件已置位
+  OK  Worker 协作取消事件已置位
+  OK  SearchPage 进入 CLOSING
+  OK  SearchPage 双记录仍在册，未提前清理
+  OK  MainWindow 未提前批准关闭
+  [EVIDENCE] T62_first_close close_events=1 rejected=1 accepted=0 loader_cancel_calls=1 worker_cancel_calls=1 loader_cancel_meta=True worker_cancel_meta=True page_state='CLOSING' loader_reference=True worker_reference=True approved=False
+  OK  重复 close() 后 Loader cancel 仍为 1
+  OK  重复 close() 后 Worker cancel 仍为 1
+  OK  重复 close() 后无 accepted 事件
+  [WAIT] class=ChatListLoader timeout_ms=5000 wait_return=True isFinished=True isRunning=False
+  OK  Loader 真实线程释放后 wait() 确认退出
+  OK  Worker 在 Loader 退出后仍运行
+  OK  Loader 退出后 SearchPage 仍非空闲
+  OK  Loader 退出后 MainWindow 仍未批准关闭
+  [WAIT] class=SearchWorker timeout_ms=5000 wait_return=True isFinished=True isRunning=False
+  OK  Worker 真实线程释放后 wait() 确认退出
+  OK  两线程 join 清理完成且页面空闲
+  OK  MainWindow 最终接受关闭
+  OK  最终仅一次 accepted 关闭事件
+  OK  最终关闭后窗口不可见
+  OK  _close_approved 在最终 accept 后复位
+  OK  Loader finished 信号恰好一次
+  OK  Worker finished 信号恰好一次
+  OK  Loader 数据源已在线程内关闭
+  OK  Worker 数据源已在线程内关闭
+  [EVIDENCE] T62_final accepted=1 rejected=2 close_records=3 final_visible=False all_background_done=True page_idle=True loader_finished_count=1 worker_finished_count=1 loader_close_calls=1 worker_close_calls=1 approved_after=False
+
+[T63] Loader 先结束，Worker 后结束
+  OK  Loader 是真实 ChatListLoader 且已启动
+  OK  Worker 是真实 SearchWorker 且 started 信号已到
+  OK  Loader 已进入真实数据源 list_message_chats 阻塞点
+  OK  Worker 已进入真实数据源 list_message_chats 阻塞点
+  OK  Factory create() 两次，分别来自后台线程
+  OK  Loader/Worker 数据源角色正确
+  OK  两个线程同时在运行
+  OK  SearchPage 双记录均在册
+  [EVIDENCE] two_task_setup main_thread=19464 loader_thread=14804 worker_thread=21192 create_threads=[14804, 21192] loader_running=True worker_running=True loader_reference=True worker_reference=True
+  OK  首次关闭被拒绝且未批准
+  OK  关闭请求后 Loader/Worker 取消各一次
+  [WAIT] class=ChatListLoader timeout_ms=5000 wait_return=True isFinished=True isRunning=False
+  OK  Loader 释放后 wait() 确认退出
+  OK  Loader finished 信号到达
+  OK  Loader join 清理完成、引用移除
+  OK  Worker 仍真实运行
+  OK  Worker 仍在册
+  OK  Worker 仍运行时 SearchPage 非空闲
+  OK  Worker 仍运行时 all_background_done=False
+  OK  Worker 仍运行时 MainWindow 不得批准关闭
+  OK  Worker 仍运行时窗口仍可见
+  [EVIDENCE] T63_loader_first loader_finished=1 loader_reference_cleared=True worker_running=True worker_reference=True page_idle=False all_background_done=False accepted=0 approved=False visible=True
+  [WAIT] class=SearchWorker timeout_ms=5000 wait_return=True isFinished=True isRunning=False
+  OK  Worker 释放后 wait() 确认退出
+  OK  Worker finished 信号到达
+  OK  Worker join 清理完成、引用移除
+  OK  最终 SearchPage 空闲
+  OK  最终 MainWindow 接受关闭
+  OK  最终 accepted 关闭仅一次
+  [EVIDENCE] T63_final accepted=1 rejected=1 close_records=2 loader_finished_count=1 worker_finished_count=1 page_idle=True all_background_done=True final_visible=False
+
+[T64] Worker 先结束，Loader 后结束
+  OK  Loader 是真实 ChatListLoader 且已启动
+  OK  Worker 是真实 SearchWorker 且 started 信号已到
+  OK  Loader 已进入真实数据源 list_message_chats 阻塞点
+  OK  Worker 已进入真实数据源 list_message_chats 阻塞点
+  OK  Factory create() 两次，分别来自后台线程
+  OK  Loader/Worker 数据源角色正确
+  OK  两个线程同时在运行
+  OK  SearchPage 双记录均在册
+  [EVIDENCE] two_task_setup main_thread=19464 loader_thread=24584 worker_thread=25364 create_threads=[24584, 25364] loader_running=True worker_running=True loader_reference=True worker_reference=True
+  OK  首次关闭被拒绝且未批准
+  OK  关闭请求后 Loader/Worker 取消各一次
+  [WAIT] class=SearchWorker timeout_ms=5000 wait_return=True isFinished=True isRunning=False
+  OK  Worker 释放后 wait() 确认退出
+  OK  Worker finished 信号到达
+  OK  Worker join 清理完成、引用移除
+  OK  Loader 仍真实运行
+  OK  Loader 仍在册
+  OK  Loader 仍运行时 SearchPage 非空闲
+  OK  Loader 仍运行时 all_background_done=False
+  OK  Loader 仍运行时 MainWindow 不得批准关闭
+  OK  Loader 仍运行时窗口仍可见
+  [EVIDENCE] T64_worker_first worker_finished=1 worker_reference_cleared=True loader_running=True loader_reference=True page_idle=False all_background_done=False accepted=0 approved=False visible=True
+  [WAIT] class=ChatListLoader timeout_ms=5000 wait_return=True isFinished=True isRunning=False
+  OK  Loader 释放后 wait() 确认退出
+  OK  Loader finished 信号到达
+  OK  Loader join 清理完成、引用移除
+  OK  最终 SearchPage 空闲
+  OK  最终 MainWindow 接受关闭
+  OK  最终 accepted 关闭仅一次
+  [EVIDENCE] T64_final accepted=1 rejected=1 close_records=2 loader_finished_count=1 worker_finished_count=1 page_idle=True all_background_done=True final_visible=False
+
+[T65] 两个线程近乎同时结束
+  OK  真实 Loader 已启动并进入阻塞点
+  OK  真实 Worker 已启动并进入阻塞点
+  OK  共享 release Event 同时控制两个数据源
+  OK  首次关闭被拒绝且未批准
+  OK  Loader/Worker 取消各一次
+  [WAIT] class=ChatListLoader timeout_ms=5000 wait_return=True isFinished=True isRunning=False
+  [WAIT] class=SearchWorker timeout_ms=5000 wait_return=True isFinished=True isRunning=False
+  OK  Loader wait() 确认退出
+  OK  Worker wait() 确认退出
+  [EVIDENCE] T65_both_released loader_wait=True worker_wait=True main_thread=19464 loader_thread=21520 worker_thread=25332 loader_reference_cleared=True worker_reference_cleared=True page_idle=True
+  OK  Loader 完成 join 清理
+  OK  Worker 完成 join 清理
+  OK  两线程状态变化后页面空闲
+  OK  MainWindow 最终闭合
+  OK  最终只批准一次关闭
+  OK  不存在重复 accepted close 事件
+  OK  Loader finished 恰好一次
+  OK  Worker finished 恰好一次
+  OK  Loader/Worker 数据源均正常关闭
+  OK  不存在线程尚未清理就关闭窗口
+  [EVIDENCE] T65_final accepted=1 rejected=1 close_records=2 loader_finished_count=1 worker_finished_count=1 page_idle=True all_background_done=True final_visible=False loader_close_calls=1 worker_close_calls=1
+
+SUMMARY: 118 passed, 0 failed, 0 skipped
+KEEP_ALIVE=0
+
+==== _test_e5_searchpage_start_exception.py ====
+E5-GAP-04 SearchPage Loader/SearchWorker 真实 start() 异常专项补测
+QT_QPA_PLATFORM=offscreen GUI_TEST_MODE=1
+
+[A] Loader.start() 抛异常，线程从未启动
+  OK  Loader 是真实 ChatListLoader 子类
+  OK  Loader.start() 被真实调用一次
+  OK  公共异常入口被调用一次
+  OK  公共入口 kind=loader
+  OK  公共入口 thread 身份正确
+  OK  公共入口 meta 身份正确
+  OK  公共入口异常对象身份正确
+  OK  公共入口后 meta 进入 pending
+  OK  构造后 Loader/meta 引用保留
+  OK  构造后 start_timer 活跃且 join_timer 不存在
+  OK  确认期限内 Loader 引用保留
+  OK  确认期限内 start_timer 仍活跃
+  OK  确认期限内未调用 discard_unstarted
+  OK  确认期限内未调用 deleteLater
+  OK  确认期限内未发送 cancel
+  OK  确认期限内未收到 started
+  OK  确认期限内未收到 finished
+  OK  确认期限内真实状态为未运行/未 finished/wait(0)=True
+  [EVIDENCE] A_within_deadline kind='loader' start_calls=1 state={'class': 'ProbeLoader', 'exists': True, 'running': False, 'finished': False, 'wait0': True, 'errors': []} delete_calls=0 cancel_calls=0 start_timer_active=True discard_calls=0
+  OK  到期后 Loader 引用被清理
+  OK  到期后 Loader meta 被清理
+  OK  Loader pending_close 已复位
+  OK  页面进入 LOAD_FAILED
+  OK  页面按钮符合未启动 Loader 失败态
+  OK  页面最终空闲
+  OK  页面发出状态变化通知
+  OK  进入 _discard_unstarted 恰一次
+  OK  丢弃记录 kind=loader
+  OK  丢弃记录 thread 身份正确
+  OK  丢弃记录 meta 身份正确
+  OK  丢弃时真实状态从未启动组合
+  OK  丢弃后 start_timer/join_timer 均已停止
+  OK  最终才调用 deleteLater
+  OK  全程未发送 cancel
+  OK  未启动线程未被错误送入取消分支
+  OK  Loader 真实线程从未启动
+  OK  Loader 数据源未被创建
+  [EVIDENCE] A_final start_calls=1 delete_calls=1 cancel_calls=0 discard={'class': 'ProbeLoader', 'exists': True, 'running': False, 'finished': False, 'wait0': True, 'errors': []} state='LOAD_FAILED' idle=True started=0 finished=0
+
+[B] SearchWorker.start() 抛异常，线程从未启动
+  OK  Loader 正常完成且页面初始空闲
+  OK  Loader 正常完成并进入 READY
+  OK  Loader 数据源正常关闭
+  OK  Worker 是真实 SearchWorker 子类
+  OK  Worker.start() 被真实调用一次
+  OK  公共异常入口被调用一次
+  OK  公共入口 kind=worker
+  OK  公共入口 thread 身份正确
+  OK  公共入口 meta 身份正确
+  OK  公共入口异常对象身份正确
+  OK  公共入口后 meta 进入 pending
+  OK  启动后 Worker/meta 引用保留
+  OK  启动后清理标记为忙碌
+  OK  启动后 start_timer 活跃且 join_timer 不存在
+  OK  启动后页面处于 SEARCHING
+  OK  启动后按钮为搜索中状态
+  OK  确认期限内 Worker 引用保留
+  OK  确认期限内 start_timer 仍活跃
+  OK  确认期限内未调用 discard_unstarted
+  OK  确认期限内未调用 deleteLater
+  OK  确认期限内未发送 cancel
+  OK  确认期限内未收到 started
+  OK  确认期限内未收到 finished
+  OK  确认期限内真实状态为未运行/未 finished/wait(0)=True
+  [EVIDENCE] B_within_deadline kind='worker' start_calls=1 state={'class': 'ProbeWorker', 'exists': True, 'running': False, 'finished': False, 'wait0': True, 'errors': []} delete_calls=0 cancel_calls=0 cleanup_pending=True start_timer_active=True discard_calls=0
+  OK  到期后 Worker 引用被清理
+  OK  到期后 Worker meta 被清理
+  OK  Worker 清理标记已复位
+  OK  页面进入 SEARCH_FAILED
+  OK  页面按钮符合未启动 Worker 失败态
+  OK  页面最终空闲
+  OK  页面发出状态变化通知
+  OK  进入 _discard_unstarted 恰一次
+  OK  丢弃记录 kind=worker
+  OK  丢弃记录 thread 身份正确
+  OK  丢弃记录 meta 身份正确
+  OK  丢弃时真实状态从未启动组合
+  OK  丢弃后 start_timer/join_timer 均已停止
+  OK  最终才调用 deleteLater
+  OK  全程未发送 cancel
+  OK  未启动 Worker 未被错误送入取消分支
+  OK  Worker 真实线程从未启动
+  OK  Worker 数据源未被创建
+  [EVIDENCE] B_final start_calls=1 delete_calls=1 cancel_calls=0 discard={'class': 'ProbeWorker', 'exists': True, 'running': False, 'finished': False, 'wait0': True, 'errors': []} state='SEARCH_FAILED' idle=True cleanup_pending=False started=0 finished=0
+
+[C] Loader.start() 已启动真实线程，随后抛异常
+  OK  Loader 是真实 ChatListLoader 子类
+  OK  Loader.start() 被真实调用一次
+  OK  Loader 真实线程已进入 run/data source
+  OK  公共异常入口被调用一次
+  OK  公共入口 kind=loader
+  OK  公共入口 thread 身份正确
+  OK  公共入口 meta 身份正确
+  OK  公共入口异常对象身份正确
+  OK  异常时线程仍被引用
+  OK  真实 started 信号已收到
+  OK  公共处理将线程识别为 running
+  OK  运行中分支停止 start_timer
+  OK  运行中分支未调用 discard_unstarted
+  OK  运行中分支未提前 deleteLater
+  OK  运行中分支保留 Loader/meta 引用
+  OK  运行中分支页面非空闲
+  OK  running 状态来自真实 QThread
+  OK  真实 cancel 已发送一次
+  OK  cancel_sent 已置 True
+  OK  重复取消确认不重复发送 cancel
+  [EVIDENCE] C_running start_calls=1 started=1 state={'class': 'ProbeLoader', 'exists': True, 'running': True, 'finished': False, 'wait0': False, 'errors': []} delete_calls=0 cancel_calls=1 cancel_sent=True discard_calls=0 page_idle=False
+  [WAIT] class=ProbeLoader timeout_ms=5000 wait_return=True isFinished=True isRunning=False
+  OK  Loader 真实 wait() 确认退出
+  OK  Loader 最终完成 join 清理
+  OK  Loader meta 最终清理
+  OK  Loader pending_close 复位
+  OK  Loader finished 信号收到一次
+  OK  页面最终空闲
+  OK  页面发出状态变化通知
+  OK  _discard_unstarted 未被调用
+  OK  cleanup 记录 join_confirmed=True
+  OK  最终才调用 deleteLater
+  OK  数据源在线程内关闭一次
+  OK  最终 cancel 仍只发送一次
+  [EVIDENCE] C_final wait_result=True delete_calls=1 close_calls=1 finished=1 cleanup={'kind': 'loader', 'thread_class': 'ProbeLoader', 'join_confirmed': True, 'thread_state': {'class': 'ProbeLoader', 'exists': True, 'running': False, 'finished': True, 'wait0': True, 'errors': []}} page_idle=True state='LOAD_FAILED'
+
+[D] SearchWorker.start() 已启动真实线程，随后抛异常
+  OK  Loader 正常完成且页面初始空闲
+  OK  Loader 正常完成并进入 READY
+  OK  Loader 数据源正常关闭
+  OK  Worker 是真实 SearchWorker 子类
+  OK  Worker.start() 被真实调用一次
+  OK  Worker 真实线程已进入 run/data source
+  OK  公共异常入口被调用一次
+  OK  公共入口 kind=worker
+  OK  公共入口 thread 身份正确
+  OK  公共入口 meta 身份正确
+  OK  公共入口异常对象身份正确
+  OK  异常时 Worker/meta 引用保留
+  OK  真实 started 信号已收到
+  OK  公共处理将线程识别为 running
+  OK  运行中分支停止 start_timer
+  OK  运行中分支未调用 discard_unstarted
+  OK  运行中分支未提前 deleteLater
+  OK  运行中分支保留 Worker/meta 引用
+  OK  运行中分支页面非空闲
+  OK  running 状态来自真实 QThread
+  OK  真实 cancel 已发送一次
+  OK  cancel_sent 已置 True
+  OK  重复取消确认不重复发送 cancel
+  [EVIDENCE] D_running start_calls=1 started=1 state={'class': 'ProbeWorker', 'exists': True, 'running': True, 'finished': False, 'wait0': False, 'errors': []} delete_calls=0 cancel_calls=1 cancel_sent=True discard_calls=0 page_idle=False
+  [WAIT] class=ProbeWorker timeout_ms=5000 wait_return=True isFinished=True isRunning=False
+  OK  Worker 真实 wait() 确认退出
+  OK  Worker 最终完成 join 清理
+  OK  Worker meta 最终清理
+  OK  Worker 清理标记复位
+  OK  Worker finished 信号收到一次
+  OK  页面最终空闲
+  OK  页面发出状态变化通知
+  OK  _discard_unstarted 未被调用
+  OK  cleanup 记录 join_confirmed=True
+  OK  最终才调用 deleteLater
+  OK  Worker 数据源在线程内关闭一次
+  OK  Loader 数据源仍只关闭一次
+  OK  最终 cancel 仍只发送一次
+  OK  页面最终状态为 CANCELLED
+  OK  页面按钮符合取消后状态
+  [EVIDENCE] D_final wait_result=True delete_calls=1 close_calls=1 finished=1 cleanup={'kind': 'worker', 'thread_class': 'ProbeWorker', 'join_confirmed': True, 'thread_state': {'class': 'ProbeWorker', 'exists': True, 'running': False, 'finished': True, 'wait0': True, 'errors': []}} page_idle=True state='CANCELLED' cleanup_pending=False
+
+SUMMARY: 148 passed, 0 failed, 0 skipped
+KEEP_ALIVE=0
+
+==== _test_e5_strict_key_mode.py ====
+
+[T1] 严格模式参数校验
+  OK  缺 db_dir 明确报错
+  OK  缺 account 明确报错
+  OK  缺 master_key 明确报错
+  OK  未触发目录自动探测
+  OK  未触发 _pick_account
+  OK  未触发旧链路 _load_key_cache
+  OK  未触发旧链路 _save_keys
+  OK  未触发旧链路 _try_other_accounts
+  OK  未触发旧链路 _all_key_candidates
+  OK  未触发旧链路 _select_account_by_keys
+  OK  未触发旧链路 extract_keys
+  OK  未触发旧链路 extract_master_key
+  OK  未触发旧链路 _find_weixin_pids
+  OK  未触发旧链路 _extract_keys_pid
+  OK  未触发旧链路 _collect_key_candidates
+  OK  未触发旧链路 _load_or_extract_keys
+  OK  未触发旧链路 _auto_diagnose_key_failure
+
+[T2] 严格模式只走显式派生
+  OK  显式派生被调用
+  OK  派生收到用户提供的主密钥
+  OK  派生映射覆盖全部合成库
+  OK  内存中保存主密钥
+  OK  cfg_dword 置空
+  OK  未设置有效缓存路径
+  OK  unkeyed 为空（替身全部解锁）
+  OK  缓存/扫描/自愈未触发: _load_key_cache
+  OK  缓存/扫描/自愈未触发: _save_keys
+  OK  缓存/扫描/自愈未触发: _try_other_accounts
+  OK  缓存/扫描/自愈未触发: _all_key_candidates
+  OK  缓存/扫描/自愈未触发: _select_account_by_keys
+  OK  缓存/扫描/自愈未触发: extract_keys
+  OK  缓存/扫描/自愈未触发: extract_master_key
+  OK  缓存/扫描/自愈未触发: _find_weixin_pids
+  OK  缓存/扫描/自愈未触发: _extract_keys_pid
+  OK  缓存/扫描/自愈未触发: _collect_key_candidates
+  OK  缓存/扫描/自愈未触发: _load_or_extract_keys
+  OK  缓存/扫描/自愈未触发: _auto_diagnose_key_failure
+
+[T3] 错误密钥处理（格式非法 / HMAC 全失败 / 部分未解锁）
+  OK  格式非法抛 ValueError
+  OK  HMAC 全失败抛 StrictKeyUnlockError
+  OK  部分解锁保留已解锁库
+  OK  部分解锁记录未解锁清单
+  OK  未把未解锁库误记为可用
+  OK  错误路径未触发旧链路: _load_key_cache
+  OK  错误路径未触发旧链路: _save_keys
+  OK  错误路径未触发旧链路: _try_other_accounts
+  OK  错误路径未触发旧链路: _all_key_candidates
+  OK  错误路径未触发旧链路: _select_account_by_keys
+  OK  错误路径未触发旧链路: extract_keys
+  OK  错误路径未触发旧链路: extract_master_key
+  OK  错误路径未触发旧链路: _find_weixin_pids
+  OK  错误路径未触发旧链路: _extract_keys_pid
+  OK  错误路径未触发旧链路: _collect_key_candidates
+  OK  错误路径未触发旧链路: _load_or_extract_keys
+  OK  错误路径未触发旧链路: _auto_diagnose_key_failure
+
+[T4] 密钥缓存隔离（计数器 + 实际文件清单）
+  OK  _load_key_cache 未执行
+  OK  _save_keys 未执行
+  OK  工作目录无密钥缓存文件
+  OK  工作根目录无缓存副本
+  OK  未读取其它账号缓存
+  OK  未写稳定副本（_save_keys 未执行）
+  OK  测试自有模拟缓存未被改写
+
+[T5] 工作目录隔离（多实例互不相同、互不影响）
+  OK  两个实例工作目录路径不同
+  OK  两个实例工作目录均真实存在
+  OK  工作目录均位于指定 workdir_root
+  OK  关闭实例 1 后实例 2 目录仍存在
+  OK  实例 1 目录已清理
+  OK  原始库文件未被改动
+
+[T6] close 幂等与资源释放
+  OK  关闭前工作目录存在
+  OK  多次 close 无异常
+  OK  工作目录已清理
+  OK  内存密钥映射已清空
+  OK  主密钥引用已清空
+  OK  cfg_dword 已清空
+  OK  清理错误记录为空
+  OK  关闭后 _open 被拒绝
+  OK  关闭后 derive_keys_from_master 被拒绝
+  OK  关闭后 _key_works 被拒绝
+  OK  关闭后 _refresh_db_files 被拒绝
+  OK  关闭后 _message_dbs 被拒绝
+  OK  关闭后 get_sessions 被拒绝
+  OK  关闭后 get_self_info 被拒绝
+  OK  关闭后 get_messages 被拒绝
+  OK  原始库文件未被改动
+
+[T7] 构造失败清理（异常注入 + 归属目录回收 + 原始异常保留）
+  OK  派生异常向外抛出
+  OK  全失败异常向外抛出
+  OK  格式非法异常向外抛出
+  OK  无半初始化工作目录残留
+  OK  原始库文件未被改动
+  OK  清理失败时原始异常仍抛出
+  OK  构造失败时确实尝试执行了清理（rmtree 被调用）
+  OK  清理尝试恰好一次（构造阶段只触发一次归属目录回收）
+  OK  清理目标限定在测试工作根内部
+  OK  构造失败且清理失败时残留目录可被定位
+  OK  残留目录是本实例的 wechatauto_strict_ 目录
+  OK  残留目录仍限定在测试工作根内部（未越界）
+  OK  失败清理未删除无关目录
+  OK  失败清理未删除无关目录内标记文件
+  OK  清理调用目标与本实例归属目录一致
+  OK  清理调用目标不等于无关标记目录
+  OK  残留目录不含解密副本（构造在派生阶段中断）
+  NOTE 构造失败且清理失败的清理尝试: rmtree('C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t7_w_i0z71ofn\\wechatauto_strict_92g4ae4r') 抛出 OSError(locked)
+  NOTE 构造失败且清理失败的残留目录: C:\Users\18740\AppData\Local\Temp\e5_1a_t7_w_i0z71ofn\wechatauto_strict_92g4ae4r
+  NOTE 该实例未返回调用方，无法再调用 close() 重试清理；只能由外部（本测试 finally / 运维流程）按此路径删除。本用例证明清理函数确实被调用、目标就是本实例归属目录、残留可定位且局限在自有工作根内，不代表系统具备自动回收该残留的能力。
+  OK  首次清理失败有记录
+  OK  首次失败后目录仍在
+  OK  重试后工作目录已清理
+  OK  清理完成后再次 close 无异常
+
+[T8] 运行期新分片不自动提取，标记未解锁
+  OK  新分片进入未解锁清单
+  OK  未对新分片自动补钥
+  OK  既有解锁库未受影响
+  OK  未调用 extract_keys
+  OK  未调用其它自动提取
+  OK  未写密钥缓存
+
+[T9] 模式边界（未知模式报错 / 严格模式 fail-closed / 参数被采纳）
+  OK  未知 key_mode 报错
+  OK  严格参数 db_dir 被采纳
+  OK  严格参数 account 被采纳
+  OK  实例标记为严格模式
+  OK  严格模式禁调 _load_key_cache
+  OK  严格模式禁调 _save_keys
+  OK  严格模式禁调 _try_other_accounts
+  OK  严格模式禁调 _all_key_candidates
+  OK  严格模式禁调 _select_account_by_keys
+  OK  严格模式禁调 extract_keys
+  OK  严格模式禁调 extract_master_key
+  OK  严格模式禁调 _find_weixin_pids
+  OK  严格模式禁调 _extract_keys_pid
+  OK  严格模式禁调 _collect_key_candidates
+  OK  严格模式禁调 _load_or_extract_keys
+  OK  严格模式禁调 _auto_diagnose_key_failure
+  OK  _init_strict 源码不含旧链路调用名
+
+[T10] 账号目录路径穿越防护
+  OK  非法账号名被拒绝: '../other'
+  OK  非法账号名被拒绝: '..'
+  OK  非法账号名被拒绝: '.'
+  OK  非法账号名被拒绝: 'wxid_demo/../other'
+  OK  非法账号名被拒绝: 'wxid_demo\\other'
+  OK  非法账号名被拒绝: 'C:\\Windows'
+  OK  非法账号名被拒绝: '/etc/passwd'
+  OK  非法账号名被拒绝: '\\\\server\\share'
+  OK  非法账号名被拒绝: 'C:'
+  OK  拒绝路径未触发显式派生
+  OK  未在账号目录之外创建文件
+
+[T11] 严格模式直接调用进程诊断入口被拦截
+  OK  诊断入口抛 StrictKeyModeError
+  OK  tasklist 零调用
+  OK  OpenProcess 零调用
+
+[T12] 关闭后公开/内部读取入口均拒绝执行
+  OK  关闭后 _open 抛关闭异常
+  OK  关闭后 derive_keys_from_master 抛关闭异常
+  OK  关闭后 _key_works 抛关闭异常
+  OK  关闭后 _refresh_db_files 抛关闭异常
+  OK  关闭后 _message_dbs 抛关闭异常
+  OK  关闭后 get_sessions 抛关闭异常
+  OK  关闭后 get_self_info 抛关闭异常
+  OK  关闭后 get_messages 抛关闭异常
+  OK  关闭后 search_contact 抛关闭异常
+  OK  关闭后 get_nickname 抛关闭异常
+  OK  关闭后 _contact_conn 抛关闭异常
+  OK  关闭后 _run_msg_query 抛关闭异常
+  OK  关闭后 list_message_chats 抛关闭异常
+  OK  关闭后 _build_md5_index 抛关闭异常
+  OK  关闭后 _nickname_index 抛关闭异常
+  OK  关闭后未再执行密钥派生
+
+[T13] 失效旧密钥从内存映射移除并标记未解锁
+  OK  失效密钥打开被拒绝
+  OK  失效密钥已从 _keys 移除
+  OK  失效库进入 unkeyed
+  OK  其它有效密钥不受影响
+  OK  不得复用失效旧密钥
+  OK  未触发自动提取补钥
+  OK  未写密钥缓存
+
+[T14] 改写 self.workdir 不误删外部保护目录
+  OK  归属路径私有记录已保存
+  OK  改写严格实例 workdir 被拒绝
+  OK  属性仍返回私有工作目录
+  OK  归属工作目录已清理
+  OK  保护目录仍然存在
+  OK  保护目录标记文件字节不变
+  OK  工作根目录本身未被删除
+
+[T15] commonpath/realpath 归属判定（拒绝 startswith 式误判）
+  OK  正常子目录判定为归属
+  OK  其它根目录子目录不归属
+  OK  根目录本身不算子目录
+  OK  前缀相似目录不误判
+  OK  含 .. 的越界路径不归属
+
+[T16] 首次清理失败记录错误，再次 close 重试成功
+  OK  首次清理失败有记录
+  OK  首次失败后目录仍在
+  OK  重试后工作目录已清理
+  OK  清理完成后再次 close 无异常
+
+[T17] 不触碰系统历史缓存；测试自有模拟缓存前后字节一致
+  OK  模拟缓存仍存在
+  OK  模拟缓存字节完全一致
+  OK  未读取缓存
+  OK  未写入缓存
+
+[T18] 主密钥格式矩阵（直接调用真实 derive_keys_from_master 入口）
+  OK  真实实例构造成功（显式派生通过真实 HMAC 校验）
+  OK  合法[小写 64 位]经真实入口派生出全部库密钥
+  OK  合法[小写 64 位]真实入口执行了 PBKDF2
+  OK  合法[小写 64 位]真实入口执行了页 1 HMAC 校验
+  OK  合法[小写 64 位]真实入口读取了合成库文件
+  OK  合法[大写 64 位]与等价小写派生出同一组密钥
+  OK  合法[大写 64 位]真实入口执行了 PBKDF2
+  OK  空白绕过用例确实能被 bytes.fromhex 接受（证明格式校验必要）
+  OK  空白用例[含空格（fromhex 可接受）]确实能被 bytes.fromhex 接受（证明格式校验必要）
+  OK  空白用例[中间含制表符（fromhex 可接受）]确实能被 bytes.fromhex 接受（证明格式校验必要）
+  OK  空白用例[末尾换行（fromhex 可接受）]确实能被 bytes.fromhex 接受（证明格式校验必要）
+  OK  空白用例[含回车符（fromhex 可接受）]确实能被 bytes.fromhex 接受（证明格式校验必要）
+  OK  非法[63 位]经真实入口抛 ValueError
+  OK  非法[63 位]在 PBKDF2 之前被拒绝
+  OK  非法[63 位]在页 1 HMAC 校验之前被拒绝
+  OK  非法[63 位]未读取任何数据库文件
+  OK  非法[65 位]经真实入口抛 ValueError
+  OK  非法[65 位]在 PBKDF2 之前被拒绝
+  OK  非法[65 位]在页 1 HMAC 校验之前被拒绝
+  OK  非法[65 位]未读取任何数据库文件
+  OK  非法[含空格（替换一个字符）]经真实入口抛 ValueError
+  OK  非法[含空格（替换一个字符）]在 PBKDF2 之前被拒绝
+  OK  非法[含空格（替换一个字符）]在页 1 HMAC 校验之前被拒绝
+  OK  非法[含空格（替换一个字符）]未读取任何数据库文件
+  OK  非法[非十六进制字符]经真实入口抛 ValueError
+  OK  非法[非十六进制字符]在 PBKDF2 之前被拒绝
+  OK  非法[非十六进制字符]在页 1 HMAC 校验之前被拒绝
+  OK  非法[非十六进制字符]未读取任何数据库文件
+  OK  非法[bytes 类型]经真实入口抛 ValueError
+  OK  非法[bytes 类型]在 PBKDF2 之前被拒绝
+  OK  非法[bytes 类型]在页 1 HMAC 校验之前被拒绝
+  OK  非法[bytes 类型]未读取任何数据库文件
+  OK  非法[int 类型]经真实入口抛 ValueError
+  OK  非法[int 类型]在 PBKDF2 之前被拒绝
+  OK  非法[int 类型]在页 1 HMAC 校验之前被拒绝
+  OK  非法[int 类型]未读取任何数据库文件
+  OK  非法[None]经真实入口抛 ValueError
+  OK  非法[None]在 PBKDF2 之前被拒绝
+  OK  非法[None]在页 1 HMAC 校验之前被拒绝
+  OK  非法[None]未读取任何数据库文件
+  OK  非法[list 类型]经真实入口抛 ValueError
+  OK  非法[list 类型]在 PBKDF2 之前被拒绝
+  OK  非法[list 类型]在页 1 HMAC 校验之前被拒绝
+  OK  非法[list 类型]未读取任何数据库文件
+  OK  非法[含空格（fromhex 可接受）]经真实入口抛 ValueError
+  OK  非法[含空格（fromhex 可接受）]在 PBKDF2 之前被拒绝
+  OK  非法[含空格（fromhex 可接受）]在页 1 HMAC 校验之前被拒绝
+  OK  非法[含空格（fromhex 可接受）]未读取任何数据库文件
+  OK  非法[中间含制表符（fromhex 可接受）]经真实入口抛 ValueError
+  OK  非法[中间含制表符（fromhex 可接受）]在 PBKDF2 之前被拒绝
+  OK  非法[中间含制表符（fromhex 可接受）]在页 1 HMAC 校验之前被拒绝
+  OK  非法[中间含制表符（fromhex 可接受）]未读取任何数据库文件
+  OK  非法[末尾换行（fromhex 可接受）]经真实入口抛 ValueError
+  OK  非法[末尾换行（fromhex 可接受）]在 PBKDF2 之前被拒绝
+  OK  非法[末尾换行（fromhex 可接受）]在页 1 HMAC 校验之前被拒绝
+  OK  非法[末尾换行（fromhex 可接受）]未读取任何数据库文件
+  OK  非法[含回车符（fromhex 可接受）]经真实入口抛 ValueError
+  OK  非法[含回车符（fromhex 可接受）]在 PBKDF2 之前被拒绝
+  OK  非法[含回车符（fromhex 可接受）]在页 1 HMAC 校验之前被拒绝
+  OK  非法[含回车符（fromhex 可接受）]未读取任何数据库文件
+  OK  错误信息不回显密钥
+  OK  主密钥校验未触发旧链路 _load_key_cache
+  OK  主密钥校验未触发旧链路 _save_keys
+  OK  主密钥校验未触发旧链路 _try_other_accounts
+  OK  主密钥校验未触发旧链路 _all_key_candidates
+  OK  主密钥校验未触发旧链路 _select_account_by_keys
+  OK  主密钥校验未触发旧链路 extract_keys
+  OK  主密钥校验未触发旧链路 extract_master_key
+  OK  主密钥校验未触发旧链路 _find_weixin_pids
+  OK  主密钥校验未触发旧链路 _extract_keys_pid
+  OK  主密钥校验未触发旧链路 _collect_key_candidates
+  OK  主密钥校验未触发旧链路 _load_or_extract_keys
+  OK  主密钥校验未触发旧链路 _auto_diagnose_key_failure
+
+[T19] 关闭后内部文件操作与公开查询入口均拒绝执行
+  OK  关闭后 _open_unlocked 抛关闭态异常
+  OK  关闭后 _open_unlocked 实际执行了 _require_open()
+  OK  关闭后 _collect_db_files 抛关闭态异常
+  OK  关闭后 _collect_db_files 实际执行了 _require_open()
+  OK  关闭后 _decrypt_file 抛关闭态异常
+  OK  关闭后 _decrypt_file 实际执行了 _require_open()
+  OK  关闭后 _merge_wal 抛关闭态异常
+  OK  关闭后 _merge_wal 实际执行了 _require_open()
+  OK  关闭后 _invalidate_cache 抛关闭态异常
+  OK  关闭后 _invalidate_cache 实际执行了 _require_open()
+  OK  关闭后 get_voice_rows 抛关闭态异常
+  OK  关闭后 get_voice_rows 实际执行了 _require_open()
+  OK  关闭后 get_image_rows 抛关闭态异常
+  OK  关闭后 get_image_rows 实际执行了 _require_open()
+  OK  关闭后 get_new_messages 抛关闭态异常
+  OK  关闭后 get_new_messages 实际执行了 _require_open()
+  OK  关闭后 get_message_rows_for_media 抛关闭态异常
+  OK  关闭后 get_message_rows_for_media 实际执行了 _require_open()
+  OK  关闭后 get_message_row 抛关闭态异常
+  OK  关闭后 get_message_row 实际执行了 _require_open()
+  OK  关闭后 nickname_map 抛关闭态异常
+  OK  关闭后 nickname_map 实际执行了 _require_open()
+  OK  关闭后 sender_username 抛关闭态异常
+  OK  关闭后 sender_username 实际执行了 _require_open()
+  OK  关闭后 get_messages(非法 limit) 抛关闭态异常
+[wechatauto] 已清 1 个缓存文件等待重建
+  OK  关闭后 get_messages(非法 limit) 实际执行了 _require_open()
+  OK  关闭后 get_messages(非法 offset) 抛关闭态异常
+  OK  关闭后 get_messages(非法 offset) 实际执行了 _require_open()
+  OK  关闭的严格实例调用候选入口抛 StrictKeyModeError
+  OK  严格护栏先于关闭态检查（_require_open 未执行）
+  OK  旧 auto 关闭实例调用候选入口抛关闭态异常
+  OK  旧 auto 关闭实例调用候选入口实际执行了 _require_open()
+  OK  关闭态 username_by_nickname('') 返回 None（空输入短路契约）
+  OK  空输入短路未执行 _require_open()（如实记录，不计为护栏覆盖）
+  NOTE 关闭态覆盖范围收窄: username_by_nickname('') 因空输入短路直接返回 None，不经过 _require_open；T19 只证明「带非空输入的公开入口」被关闭态拦住，不能表述为「每个方法每种输入都验证过」。
+  OK  关闭后未再扫描目录
+  OK  关闭后未再执行密钥派生
+
+[T20] 篡改 workdir 后运行期文件操作仍限定私有目录
+  OK  改写严格实例 workdir 被拒绝
+  OK  属性仍指向私有工作目录
+  OK  解密替身记录到目标路径
+  OK  解密目标位于私有工作目录
+  OK  解密目标未落入保护目录
+  OK  保护目录仍然存在
+  OK  保护目录标记文件字节不变
+  OK  保护目录无解密副本/stamp/临时文件
+  OK  close 只清理私有工作目录
+  OK  保护目录在 close 后仍存在
+
+[T21] 真实替换合成库页 1，旧密钥 HMAC 失效并被移除
+  OK  三张合成库均通过真实 HMAC 解锁
+  OK  替换前旧密钥通过真实页 1 HMAC
+  OK  磁盘文件内容确实发生变化
+  OK  替换后文件尺寸不变
+  OK  替换后旧密钥真实 HMAC 校验失败
+  OK  失效库打开被拒绝
+  OK  失效密钥已从 _keys 移除
+  OK  失效库进入 unkeyed
+  OK  其它有效密钥仍可用
+  OK  不得复用失效旧密钥
+  OK  未触发自动提取补钥
+  OK  未写密钥缓存
+
+[T22] 账号 / db_storage / .db 链接越界拒绝（真实创建链接）
+  OK  读取/枚举审计正向对照：builtins.open 钩子实际生效
+  OK  读取/枚举审计正向对照：io.open 钩子实际生效
+  OK  读取/枚举审计正向对照：os.open 钩子实际生效
+  OK  读取/枚举审计正向对照：sqlite3.connect 钩子实际生效
+  OK  读取/枚举审计正向对照：os.listdir 钩子实际生效
+  OK  读取/枚举审计正向对照：os.scandir 钩子实际生效
+  SKIP 场景 A 账号目录指向 db_dir 外部（符号链接）  OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_out_npjhgr0q\\wxid_link_out' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_link_out'
+  OK  场景 A2 Junction 目标确实位于 db_dir 之外
+  OK  场景 A2 账号目录指向 db_dir 外部（Junction） 被拒绝
+  SKIP 场景 B 账号身份替换（同目录符号链接）  OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_other' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_demo'
+  SKIP 场景 C db_storage 指向账号目录外部（符号链接）  OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_out_npjhgr0q\\db_storage' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_demo2\\db_storage'
+  OK  场景 C2 db_storage 指向账号目录外部（Junction） 被拒绝
+  SKIP 场景 D .db 文件指向 db_storage 外部（符号链接）  OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_out_npjhgr0q\\ext_external.db' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_demo3\\db_storage\\contact.db'
+  SKIP 场景 E message 目录指向外部（符号链接）  OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_out_npjhgr0q\\ext_message' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_msg_link\\db_storage\\message'
+  OK  场景 E2 Junction 目标确实位于 db_storage 之外
+  OK  场景 E2 message 目录指向外部（Junction）：_message_dbs() 被拒绝
+  OK  场景 E2 message 目录指向外部（Junction）：_message_dbs() 被拒绝 未触发显式派生
+  SKIP 场景 F db_storage 内子目录指向外部（符号链接）  OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_out_npjhgr0q\\ext_sub' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_sub_link\\db_storage\\sub'
+  OK  场景 F2 db_storage 内子目录指向外部（Junction）：_collect_db_files() 被拒绝
+  OK  场景 F2 db_storage 内子目录指向外部（Junction）：_collect_db_files() 被拒绝 未触发显式派生
+  OK  场景 G 替换后的 db_storage 真实路径位于授权目录之外
+  OK  场景 G 初始化后库路径被替换为外部链接：_db_path 读前复验拒绝
+  OK  场景 G 初始化后库路径被替换为外部链接：_db_path 读前复验拒绝 未触发显式派生
+  OK  场景 G 密钥校验入口同样未读取外部文件（_key_works 为 False）
+  OK  场景 G 密钥映射初始包含该库
+  OK  场景 G _open_unlocked 拒绝继续解密（RuntimeError）
+  OK  场景 G 旧密钥已被移除
+  OK  场景 G 库已进入 unkeyed 清单
+  OK  场景 G 打开入口未观测到外部文件打开
+  SKIP 场景 G2 初始化后单个 .db 文件被替换为外部链接（文件级符号链接）  OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_out_npjhgr0q\\ext_file_repl.db' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_file_repl\\db_storage\\contact.db'
+  SKIP 场景 H 内部目录别名（符号链接）  OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_alias_link\\backup\\db_storage' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_alias_link\\db_storage'
+  OK  场景 H 内部目录别名（Junction） 别名的真实路径仍在账号目录内（前缀校验无法拦住）
+  OK  场景 H 内部目录别名（Junction）：初始化直接父目录校验拒绝
+  OK  场景 H 内部目录别名（Junction）：初始化直接父目录校验拒绝 未触发显式派生
+  OK  场景 H 内部目录别名（Junction） 拒绝前未枚举别名目标目录
+  OK  场景 I1 严格模式扫描失败明确报错
+  OK  场景 I1 报错包含具体目录路径
+  OK  场景 I1 报错保留原始 OSError 原因
+  OK  场景 I1 初始化失败未遗留工作目录
+  OK  场景 I1 失败未产出可用实例
+  OK  场景 I1-auto 旧 auto 模式不抛 StrictKeyModeError（行为未变）
+  OK  场景 I1-auto 旧 auto 模式按既有 os.walk 忽略该目录
+  OK  场景 I2 目录项类型无法确认时明确报错
+  OK  场景 I2 报错包含具体目录项路径
+  OK  场景 I2 报错保留原始 OSError 原因
+  OK  场景 J _decrypt_file 外部源被拒绝
+  OK  场景 J 外部目标文件未被创建
+  OK  场景 J _merge_wal 外部 WAL 被拒绝
+  OK  场景 J _merge_wal 外部目标被拒绝
+  OK  场景 J 外部目标文件仍不存在（拒绝发生在创建之前）
+  OK  场景 J 拒绝前未打开任何外部文件
+  OK  场景 J 合法内部源/目标通过校验并生成副本
+  OK  场景 J 合法内部 WAL/目标通过校验（无帧可合，返回 0）
+  OK  场景 J 未在工作目录之外新增/改写文件
+  OK  越界拒绝路径未新增显式派生调用（逐场景校验见上）
+  OK  外部目录文件集合与内容未发生变化（无新增、删除或改写）
+  OK  场景 J 外部文件字节内容保持一致（ext_iso_src.db）
+  OK  场景 J 外部文件字节内容保持一致（ext_iso.db-wal）
+  OK  场景 J 外部文件字节内容保持一致（ext_file_repl.db）
+[wechatauto] 已清 3 个缓存文件等待重建
+  OK  读取审计钩子已生效（canary 打开被记录）
+  OK  未观测到对 db_dir 外部目录的打开/读取调用
+  OK  未对外部目录执行目录枚举（os.listdir / os.scandir 外部命中为 0）
+  NOTE 读取/枚举审计: 已覆盖 builtins.open / io.open / os.open / sqlite3.connect / os.listdir / os.scandir；观测调用 272 次，分布 {'builtins.open': 121, 'io.open': 13, 'os.open': 1, 'sqlite3.connect': 1, 'os.listdir': 4, 'os.scandir': 132}，外部命中 0 次（其中目录枚举 0 次）。
+  NOTE 审计观测到的调用: builtins.open(C:\Users\18740\AppData\Local\Temp\e5_1a_t22_canary_biapslqs\canary.txt); io.open(C:\Users\18740\AppData\Local\Temp\e5_1a_t22_canary_biapslqs\canary.txt); os.open(C:\Users\18740\AppData\Local\Temp\e5_1a_t22_canary_biapslqs\canary.txt); sqlite3.connect(C:\Users\18740\AppData\Local\Temp\e5_1a_t22_canary_biapslqs\canary.txt); os.listdir(C:\Users\18740\AppData\Local\Temp\e5_1a_t22_canary_biapslqs); os.scandir(C:\Users\18740\AppData\Local\Temp\e5_1a_t22_canary_biapslqs); io.open(None); io.open(None)
+  NOTE 拒绝时序: 目录越界场景能通过，说明拒绝发生在 os.listdir / os.scandir 之前——若先枚举再判断，上面的目录外部命中必然非 0。
+  NOTE 审计边界: 只覆盖 CPython 层上述六个入口，不覆盖其他进程、原生 API、内存映射或在钩子安装前已持有的句柄；以文件描述符形式打开的调用（记录为 path=None，如 subprocess 管道）无法解析路径、不参与外部命中判定；结论只表述为「在已覆盖入口上未观测到读取/枚举」，不升级为「绝对没有读取」。
+  NOTE 真实链接执行情况: 符号链接 0 个 / Junction 6 个 / 单文件(.db)替换 0 个
+  NOTE 场景 G2 与本文件级替换: 文件级符号链接若创建失败已如实 SKIP，未用整目录 Junction 冒充单文件替换。
+  NOTE 本用例存在 8 个受环境限制未执行的场景，已计入 skipped，未计入 passed。
+
+[T23] 未指定 workdir_root 时初始化即固定临时目录
+  OK  工作根目录在初始化时固定
+  OK  归属目录位于初始化临时目录
+  OK  最初创建的工作目录已清理
+  OK  清理错误记录为空
+  OK  未在新临时目录创建/清理残留
+
+[T24] 重试清理成功后 cleanup_errors 与实际状态一致
+  OK  首次清理失败有错误记录
+  OK  首次失败后目录仍存在
+  OK  重试后工作目录已删除
+  OK  成功后 cleanup_errors 已清空
+  OK  第三次 close 无错误
+
+[T25] 旧 auto 缺密钥：诊断后抛明确 RuntimeError，不抛 KeyError
+  OK  旧 auto 缺密钥抛 RuntimeError
+  OK  自动诊断替身被调用一次
+  OK  未继续读取密钥映射
+
+[T26] 严格实例直接调用候选密钥入口被拦截
+  OK  候选密钥入口抛 StrictKeyModeError
+  OK  候选入口未修改 _keys
+  OK  未返回候选映射
+
+[T27—T34] R2.2c 严格路径、工作目录身份、WAL 与硬链接
+
+[T27] 授权锚点缺失 / 非法时严格模式拒绝，不重建授权根
+  OK  T27 锚点 ''：_strict_storage_root 拒绝
+  OK  T27 锚点 ''：_db_path 拒绝
+  OK  T27 锚点 ''：_open_unlocked 拒绝
+  OK  T27 锚点 None：_strict_storage_root 拒绝
+  OK  T27 锚点 None：_db_path 拒绝
+  OK  T27 锚点 None：_open_unlocked 拒绝
+  OK  T27 锚点 'relative/db_storage'：_strict_storage_root 拒绝
+  OK  T27 锚点 'relative/db_storage'：_db_path 拒绝
+  OK  T27 锚点 'relative/db_storage'：_open_unlocked 拒绝
+  OK  T27 锚点 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_r22c_crc25ee8\\wxid_r22c_t27\\db_storage_other'：_strict_storage_root 拒绝
+  OK  T27 锚点 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_r22c_crc25ee8\\wxid_r22c_t27\\db_storage_other'：_db_path 拒绝
+  OK  T27 锚点 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_r22c_crc25ee8\\wxid_r22c_t27\\db_storage_other'：_open_unlocked 拒绝
+  OK  T27 恢复锚点后 _db_path 正常
+  OK  T27 锚点缺失期间未新增派生调用
+
+[T28] WAL 外部路径 / 重解析点在 exists 与元数据访问之前被拒绝
+  OK  T28 _strict_registered_wal 拒绝外部 WAL
+  OK  T28 外部 WAL 未被打开
+  OK  T28 _wal_path 在 exists 之前拒绝重解析点 WAL
+  OK  T28 _open_unlocked 在 WAL 元数据之前拒绝
+  OK  T28 未对 WAL 执行 getmtime
+  OK  T28 受控替身场景明确标注为模拟（真实符号链接未执行）
+  SKIP T28 真实文件级符号链接 WAL（环境限制）  OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_r22c_out_590wheno\\t28_ext.db-wal' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_r22c_crc25ee8\\wxid_r22c_t28\\db_storage\\contact.db-wal'
+
+[T29] 合法内部源 + 工作目录外目标：拒绝且不创建外部文件
+  OK  T29 _decrypt_file(合法源, 外部目标) 被拒绝
+  OK  T29 外部目标未创建
+  OK  T29 未打开外部目标
+
+[T30] _key_works 对硬链接替换返回 False 且不读取外部文件
+  OK  T30 硬链接创建成功且 st_nlink==2
+  OK  T30 _key_works 对硬链接替换返回 False
+  OK  T30 _key_works 未打开外部文件
+  OK  T30 外部原文件字节不变
+  OK  T30 拒绝路径下 _key_works 返回 False（受控替身）
+
+[T31] 工作目录被移走后同路径重建普通目录：拒绝访问与清理
+  OK  T31 _strict_owned_workdir 识别同路径重建普通目录
+  OK  T31 _invalidate_cache 拒绝对替换目录执行清理
+  OK  T31 _open_unlocked 拒绝读写替换目录
+  OK  T31 close 后替换目录仍然存在
+  OK  T31 替换目录保护标记字节不变
+  OK  T31 替换目录内未生成缓存产物
+  OK  T31 cleanup_errors 记录了身份不一致
+
+[T32] 缓存 .db/.stamp/.tmp 重解析点拒绝（受控替身）
+  OK  T32 stamp 为重解析点时 _open_unlocked 拒绝
+  OK  T32 未打开被替换的 stamp
+  OK  T32 缓存 .db 为重解析点时 _open_unlocked 拒绝
+  OK  T32 .tmp 为重解析点时缓存校验拒绝
+  OK  T32 不存在的新目标通过边界校验（不创建文件）
+  SKIP T32 真实文件级符号链接缓存 stamp  OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_r22c_out_590wheno\\t32_ext.stamp' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_r22c_w_g3r1ynpp\\wechatauto_strict_rgblgbwd\\contact.db.stamp'
+
+[T33] 硬链接（st_nlink）检查：数据库源 / WAL / 缓存目标
+  OK  T33 数据库源硬链接 st_nlink==2
+  OK  T33 硬链接数据库源被 _strict_db_item 拒绝
+  OK  T33 硬链接 WAL 被 _wal_path 拒绝
+  OK  T33 硬链接缓存目标被 _strict_cache_target 拒绝
+  OK  T33 外部原文件字节不变
+
+[T34] _invalidate_cache 删除目标只来自本实例工作目录
+  OK  T34 删除目标全部位于本实例私有工作目录
+  OK  T34 本实例缓存已删除
+  OK  T34 同工作根下相邻目录未被删除
+  OK  T34 其它实例缓存未被删除
+  OK  T27—T34 未新增显式派生调用（初始化各 1 次）
+
+关键链接/替换场景实际执行数量: 符号链接 0 / Junction 6 / 单文件(.db)替换 0 / 硬链接 2
+结果: 434 passed, 0 failed, 10 skipped
+跳过明细（未执行，不计入 passed）:
+  - 场景 A 账号目录指向 db_dir 外部（符号链接）: OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_out_npjhgr0q\\wxid_link_out' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_link_out'
+  - 场景 B 账号身份替换（同目录符号链接）: OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_other' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_demo'
+  - 场景 C db_storage 指向账号目录外部（符号链接）: OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_out_npjhgr0q\\db_storage' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_demo2\\db_storage'
+  - 场景 D .db 文件指向 db_storage 外部（符号链接）: OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_out_npjhgr0q\\ext_external.db' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_demo3\\db_storage\\contact.db'
+  - 场景 E message 目录指向外部（符号链接）: OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_out_npjhgr0q\\ext_message' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_msg_link\\db_storage\\message'
+  - 场景 F db_storage 内子目录指向外部（符号链接）: OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_out_npjhgr0q\\ext_sub' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_sub_link\\db_storage\\sub'
+  - 场景 G2 初始化后单个 .db 文件被替换为外部链接（文件级符号链接）: OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_out_npjhgr0q\\ext_file_repl.db' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_file_repl\\db_storage\\contact.db'
+  - 场景 H 内部目录别名（符号链接）: OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_alias_link\\backup\\db_storage' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_t22_t4xj0wlq\\wxid_alias_link\\db_storage'
+  - T28 真实文件级符号链接 WAL（环境限制）: OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_r22c_out_590wheno\\t28_ext.db-wal' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_r22c_crc25ee8\\wxid_r22c_t28\\db_storage\\contact.db-wal'
+  - T32 真实文件级符号链接缓存 stamp: OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_r22c_out_590wheno\\t32_ext.stamp' -> 'C:\\Users\\18740\\AppData\\Local\\Temp\\e5_1a_r22c_w_g3r1ynpp\\wechatauto_strict_rgblgbwd\\contact.db.stamp'
+
+==== _test_e5_t17_t38_scope_parity.py ====
+E5-T17/T38 Loader 与 SearchWorker(chats=None) 数据范围一致性
+QT_QPA_PLATFORM=offscreen GUI_TEST_MODE=1
+  [WAIT] T17_loader wait_return=True isFinished=True isRunning=False
+  OK  T17 Loader 有界退出
+  OK  T17 Loader create 恰一次
+  OK  T17 Loader chats_ready 恰一次
+  OK  T17 Loader 无 load_failed
+  OK  T17 Loader 用户集合符合预期
+  OK  T17 Loader 使用诊断接口
+  OK  T17 Loader 诊断统计为 11
+  [WAIT] T38_worker wait_return=True isFinished=True isRunning=False
+  OK  T38 Worker 有界退出
+  OK  T38 Worker create 恰一次
+  OK  T38 Worker 成功信号恰一次
+  OK  T38 Worker 无 failed/cancelled
+  OK  T38 Worker 普通列表恰一次
+  OK  T38 Worker 遍历用户集合与 Loader 相等
+  OK  T38 Worker 恰好遍历 8 个会话
+  OK  T38 Worker 扫描/命中 7/7
+  OK  T38 Worker 结果 username 字段完整
+  OK  T38 Worker 与 Loader 规范化集合相同
+  OK  T17/T38 不在主线程 create/读取数据源
+
+SUMMARY: 18 passed, 0 failed
+
+==== _test_e5_t43_static_guard.py ====
+E5-T43 SearchPage 静态守卫
+TARGET=D:\微信\聊天记录导出助手\02_源码与工具\重制版\gui\pages\search_page.py
+  OK  没有 _run_demo 函数/方法
+  OK  没有 demo 命名的函数/方法
+  OK  没有字面量 username 会话列表
+  OK  不直接导入 wechatauto.db/sqlite3
+  OK  不直接调用数据源列表/消息接口
+  OK  SearchPage 不直接调用 factory.create()
+  OK  引用 ChatListLoader
+  OK  引用 SearchWorker
+  OK  没有 self.db 属性
+  OK  没有 _load_demo_chats
+
+SUMMARY: 10 passed, 0 failed
+
+==== _test_e5_terminal_signal_order.py ====
+E5-T89 业务终态信号与 QThread.finished 顺序专项补测
+QT_QPA_PLATFORM=offscreen GUI_TEST_MODE=1
+
+[L1] Loader 成功：chats_ready → close → QThread.finished
+  [WAIT] L1_loader wait_return=True isFinished=True isRunning=False
+  OK  L1 Loader 线程有界退出
+  [EVENTS] L1
+    00 direct chats_ready    thread=E5_T89_L1_LOADER run_exited=False closed=True close_calls=1 args=([{'message_count': 1, 'name': '成功会话', 'username': 'chat_ok'}], {'adapter': ChatListDiagnostics(invalid_records=0, invalid_username=0, duplicate_username=0, invalid_name=0, invalid_message_count=0), 'loader': ChatListDiagnostics(invalid_records=0, invalid_username=0, duplicate_username=0, invalid_name=0, invalid_message_count=0), 'total_anomalies': 0})
+    01 direct finished       thread=E5_T89_L1_LOADER run_exited=True closed=True close_calls=1 args=()
+  [EVENTS] L1_queued
+    00 queued chats_ready    thread=Qt mainThread run_exited=True closed=True close_calls=1 args=([{'message_count': 1, 'name': '成功会话', 'username': 'chat_ok'}], {'adapter': ChatListDiagnostics(invalid_records=0, invalid_username=0, duplicate_username=0, invalid_name=0, invalid_message_count=0), 'loader': ChatListDiagnostics(invalid_records=0, invalid_username=0, duplicate_username=0, invalid_name=0, invalid_message_count=0), 'total_anomalies': 0})
+    01 queued finished       thread=Qt mainThread run_exited=True closed=True close_calls=1 args=()
+  OK  L1 direct chats_ready 在 finished 之前
+  OK  L1 queued chats_ready 在 finished 之前
+  OK  L1 业务信号时 run_exited=False
+  OK  L1 业务信号前数据源已 close
+  OK  L1 业务信号与 close 同在线程内
+  OK  L1 finished 时 run_exited=True
+  OK  L1 finished 时数据源仍只 close 一次
+  OK  L1 成功业务信号恰一次
+  OK  L1 失败信号为 0
+  OK  L1 QThread.finished 恰一次
+  OK  L1 数据源 close 恰一次
+  OK  L1 数据源在 Loader 线程创建
+
+[L2] Loader 失败：load_failed → close → QThread.finished
+  [WAIT] L2_loader wait_return=True isFinished=True isRunning=False
+  OK  L2 Loader 线程有界退出
+  [EVENTS] L2
+    00 direct load_failed    thread=E5_T89_L2_LOADER run_exited=False closed=True close_calls=1 args=('普通列表接口调用异常：RuntimeError: controlled list failure',)
+    01 direct finished       thread=E5_T89_L2_LOADER run_exited=True closed=True close_calls=1 args=()
+  [EVENTS] L2_queued
+    00 queued load_failed    thread=Qt mainThread run_exited=True closed=True close_calls=1 args=('普通列表接口调用异常：RuntimeError: controlled list failure',)
+    01 queued finished       thread=Qt mainThread run_exited=True closed=True close_calls=1 args=()
+  OK  L2 direct load_failed 在 finished 之前
+  OK  L2 queued load_failed 在 finished 之前
+  OK  L2 业务信号时 run_exited=False
+  OK  L2 业务信号前数据源已 close
+  OK  L2 业务信号与 close 同在线程内
+  OK  L2 finished 时 run_exited=True
+  OK  L2 finished 时数据源仍只 close 一次
+  OK  L2 失败业务信号恰一次
+  OK  L2 成功信号为 0
+  OK  L2 QThread.finished 恰一次
+  OK  L2 数据源 close 恰一次
+
+[L3] Loader 取消：无业务终态信号，仅 QThread.finished
+  OK  L3 数据源已进入 list_message_chats
+  [WAIT] L3_loader wait_return=True isFinished=True isRunning=False
+  OK  L3 Loader 线程有界退出
+  [EVENTS] L3
+    00 direct finished       thread=E5_T89_L3_LOADER run_exited=True closed=True close_calls=1 args=()
+  [EVENTS] L3_queued
+    00 queued finished       thread=Qt mainThread run_exited=True closed=True close_calls=1 args=()
+  OK  L3 不发送 chats_ready
+  OK  L3 不发送 load_failed
+  OK  L3 不发送 finished_ok
+  OK  L3 不发送 failed
+  OK  L3 不发送 cancelled
+  OK  L3 QThread.finished 恰一次
+  OK  L3 数据源 close 恰一次
+  OK  L3 finished 时 run_exited=True
+
+[W1] Worker 成功：finished_ok → close → QThread.finished
+  [WAIT] W1_worker wait_return=True isFinished=True isRunning=False
+  OK  W1 Worker 线程有界退出
+  [EVENTS] W1
+    00 direct finished_ok    thread=E5_T89_W1_WORKER run_exited=False closed=True close_calls=1 args=({'elapsed': 0.0, 'matched': 1, 'scanned': 1},)
+    01 direct finished       thread=E5_T89_W1_WORKER run_exited=True closed=True close_calls=1 args=()
+  [EVENTS] W1_queued
+    00 queued finished_ok    thread=Qt mainThread run_exited=True closed=True close_calls=1 args=({'elapsed': 0.0, 'matched': 1, 'scanned': 1},)
+    01 queued finished       thread=Qt mainThread run_exited=True closed=True close_calls=1 args=()
+  OK  W1 direct finished_ok 在 finished 之前
+  OK  W1 queued finished_ok 在 finished 之前
+  OK  W1 业务信号时 run_exited=False
+  OK  W1 业务信号前数据源已 close
+  OK  W1 业务信号与 close 同在线程内
+  OK  W1 finished 时 run_exited=True
+  OK  W1 finished 时数据源仍只 close 一次
+  OK  W1 成功业务信号恰一次
+  OK  W1 失败/取消信号为 0
+  OK  W1 QThread.finished 恰一次
+  OK  W1 数据源 close 恰一次
+
+[W2] Worker 失败：failed → close → QThread.finished
+  [WAIT] W2_worker wait_return=True isFinished=True isRunning=False
+  OK  W2 Worker 线程有界退出
+  [EVENTS] W2
+    00 direct failed         thread=E5_T89_W2_WORKER run_exited=False closed=True close_calls=1 args=('controlled list failure',)
+    01 direct finished       thread=E5_T89_W2_WORKER run_exited=True closed=True close_calls=1 args=()
+  [EVENTS] W2_queued
+    00 queued failed         thread=Qt mainThread run_exited=True closed=True close_calls=1 args=('controlled list failure',)
+    01 queued finished       thread=Qt mainThread run_exited=True closed=True close_calls=1 args=()
+  OK  W2 direct failed 在 finished 之前
+  OK  W2 queued failed 在 finished 之前
+  OK  W2 业务信号时 run_exited=False
+  OK  W2 业务信号前数据源已 close
+  OK  W2 业务信号与 close 同在线程内
+  OK  W2 finished 时 run_exited=True
+  OK  W2 finished 时数据源仍只 close 一次
+  OK  W2 失败业务信号恰一次
+  OK  W2 成功/取消信号为 0
+  OK  W2 QThread.finished 恰一次
+  OK  W2 数据源 close 恰一次
+
+[W3] Worker 取消：cancelled → close → QThread.finished
+  OK  W3 数据源已进入 get_messages
+  [WAIT] W3_worker wait_return=True isFinished=True isRunning=False
+  OK  W3 Worker 线程有界退出
+  [EVENTS] W3
+    00 direct cancelled      thread=E5_T89_W3_WORKER run_exited=False closed=True close_calls=1 args=()
+    01 direct finished       thread=E5_T89_W3_WORKER run_exited=True closed=True close_calls=1 args=()
+  [EVENTS] W3_queued
+    00 queued cancelled      thread=Qt mainThread run_exited=True closed=True close_calls=1 args=()
+    01 queued finished       thread=Qt mainThread run_exited=True closed=True close_calls=1 args=()
+  OK  W3 direct cancelled 在 finished 之前
+  OK  W3 queued cancelled 在 finished 之前
+  OK  W3 业务信号时 run_exited=False
+  OK  W3 业务信号前数据源已 close
+  OK  W3 业务信号与 close 同在线程内
+  OK  W3 finished 时 run_exited=True
+  OK  W3 finished 时数据源仍只 close 一次
+  OK  W3 取消业务信号恰一次
+  OK  W3 成功/失败信号为 0
+  OK  W3 QThread.finished 恰一次
+  OK  W3 数据源 close 恰一次
+
+[P1] SearchPage Worker 成功：cleanup 期间拒绝新任务，finished_ok 先于 finished
+  OK  页面初始 Loader 完成且 idle
+  OK  页面初始状态 READY
+  OK  P1 页面创建真实 Worker
+  OK  P1 Worker 数据源已进入 get_messages
+  OK  P1 Worker 数据源进入 close 清理
+  OK  P1 close 清理期间页面非 idle
+  OK  P1 close 清理期间 cleanup_pending=True
+  OK  P1 close 清理期间不启动第二个 Worker
+  OK  P1 页面最终 idle
+  OK  P1 direct finished_ok 在 finished 之前
+  OK  P1 queued finished_ok 在 finished 之前
+  OK  P1 业务信号前数据源已 close
+  OK  P1 业务信号与 close 同在线程内
+  OK  P1 finished 时数据源仍只 close 一次
+  OK  P1 最终页面 SEARCH_DONE
+  OK  P1 最终页面按钮为完成态
+  OK  P1 数据源 close 恰一次
+  OK  P1 页面引用清理
+
+[P2] SearchPage Worker 失败：failed 先于 finished，页面 SEARCH_FAILED
+  OK  页面初始 Loader 完成且 idle
+  OK  页面初始状态 READY
+  OK  P2 Worker 数据源已进入 list_message_chats
+  OK  P2 页面最终 idle
+  OK  P2 direct failed 在 finished 之前
+  OK  P2 queued failed 在 finished 之前
+  OK  P2 业务信号前数据源已 close
+  OK  P2 业务信号与 close 同在线程内
+  OK  P2 finished 时数据源仍只 close 一次
+  OK  P2 最终页面 SEARCH_FAILED
+  OK  P2 最终页面按钮为失败态
+  OK  P2 数据源 close 恰一次
+  OK  P2 页面引用清理
+
+[P3] SearchPage Worker 取消：cancelled 先于 finished，页面 CANCELLED
+  OK  页面初始 Loader 完成且 idle
+  OK  页面初始状态 READY
+  OK  P3 Worker 数据源已进入 get_messages
+  OK  P3 页面最终 idle
+  OK  P3 direct cancelled 在 finished 之前
+  OK  P3 queued cancelled 在 finished 之前
+  OK  P3 业务信号前数据源已 close
+  OK  P3 业务信号与 close 同在线程内
+  OK  P3 finished 时数据源仍只 close 一次
+  OK  P3 最终页面 CANCELLED
+  OK  P3 最终页面按钮为取消态
+  OK  P3 数据源 close 恰一次
+  OK  P3 页面引用清理
+
+SUMMARY: 116 passed, 0 failed, 0 skipped
+KEEP_ALIVE=0
+
+==== _test_file_archive.py ====
+=== 文件归档测试 ===
+  OK  1 正常匹配
+  OK  2 文件缺失
+  OK  3 同名大小不符→missing
+  OK  4 重名(1)大小一致→ok
+  OK  5 多个候选→ambiguous
+  OK  6a 第一次复制
+  OK  6b 第二次不覆盖
+  OK  6c 两个文件都存在
+  OK  7 链接卡片不处理
+  OK  8 非法XML→None
+  OK  8b 缺title→None
+  OK  9 中文空格括号
+  OK  10 路径穿越清洗
+  OK  11 None content
+  OK  12 复制后大小一致
+
+结果: 15 passed, 0 failed
+
+==== _test_gui_config.py ====
+test_empty_dir (__main__.TestConfig.test_empty_dir) ... ok
+test_existing_write_test_not_overwritten (__main__.TestConfig.test_existing_write_test_not_overwritten) ... ok
+test_file_not_dir (__main__.TestConfig.test_file_not_dir) ... ok
+test_nonexistent_dir (__main__.TestConfig.test_nonexistent_dir) ... ok
+test_set_and_get (__main__.TestConfig.test_set_and_get) ... ok
+test_valid_dir (__main__.TestConfig.test_valid_dir) ... ok
+test_browse_not_overwritten (__main__.TestSignal.test_browse_not_overwritten) ... ok
+test_main_window_forward (__main__.TestSignal.test_main_window_forward) ... ok
+test_no_leftover_tempfile (__main__.TestSignal.test_no_leftover_tempfile) ... ok
+test_save_fail_no_signal (__main__.TestSignal.test_save_fail_no_signal) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.162s
+
+OK
+
+==== _test_gui_e2_loader.py ====
+
+[9.3] 诊断接口优先级与统计合并
+  OK  11 诊断接口被优先调用
+  OK  11 返回有效会话
+  OK  12 无诊断回退普通接口
+  OK  12 适配器统计为 0
+  OK  13 加载成功
+  OK  13 适配器统计保留
+  OK  13 Loader 统计保留
+  OK  13 合计正确
+  OK  14 Loader 不重复计数
+  OK  14 适配器异常保留
+  OK  15 诊断异常整体失败
+  OK  15 未回退普通接口
+  OK  16 非二元组整体失败
+  OK  17 有效 username 规范化
+  OK  18 普通接口返回 list
+
+[9.4] 会话列表加载与校验
+  OK  21 非列表整体失败
+  OK  22 脏元素剔除
+  OK  22 计 invalid_records
+  OK  23 缺 username 剔除
+  OK  23 计 invalid_username
+  OK  24 非字符串 username 剔除
+  OK  24 计 invalid_username
+  OK  25 空白 username 剔除
+  OK  25 计 invalid_username
+  OK  26 空白被 strip
+  OK  27 重复只留首条
+  OK  27 计 duplicate_username
+  OK  28 空白 name 回退 username
+  OK  29 非字符串 name 回退 username
+  OK  29 计 invalid_name
+  OK  30 缺失补 0
+  OK  30 不计异常
+  OK  31 非法类型规整 0
+  OK  31 计 invalid_message_count
+  OK  32 负数规整 0
+  OK  32 计 invalid_message_count
+  OK  33 bool 规整 0
+  OK  33 计 invalid_message_count
+
+[9.7] Loader 实例与诊断属性检查
+  OK  74 None 数据源整体失败
+  OK  75 缺 list_message_chats 整体失败
+  OK  78 缺诊断属性走普通接口
+  OK  79 不可调用诊断整体失败
+  OK  80 可调用诊断被优先
+  OK  81 诊断调用异常整体失败
+  OK  82 负数统计整体失败
+  OK  82 bool 统计整体失败
+  OK  82 统计类型错误整体失败
+  OK  90② 基础接口属性访问异常整体失败
+  OK  90④ 诊断属性访问异常整体失败
+
+[E2修正] 正常成功路径：create/read/close 线程归属与顺序
+  OK  生命周期 等待自然结束
+  OK  生命周期 create 恰好一次
+  OK  生命周期 read 已执行
+  OK  生命周期 close 恰好一次
+  OK  生命周期 create/read/close 同属工作线程
+  OK  生命周期工作线程 != GUI 主线程
+  OK  生命周期 顺序 create→read→close→chats_ready
+  OK  生命周期 发出 chats_ready
+  OK  生命周期 未发 load_failed
+
+[E2修正] 创建后加载失败：已创建数据源必须 close 一次，close 先于 load_failed
+
+  -- 场景：缺 get_messages
+  OK  缺 get_messages 等待自然结束
+  OK  缺 get_messages create 已成功返回数据源
+  OK  缺 get_messages 发出 load_failed
+  OK  缺 get_messages close 恰好一次
+  OK  缺 get_messages close 在工作线程
+  OK  缺 get_messages close 先于 load_failed
+  OK  缺 get_messages 未发 chats_ready
+
+  -- 场景：基础接口属性访问异常
+  OK  基础接口属性访问异常 等待自然结束
+  OK  基础接口属性访问异常 create 已成功返回数据源
+  OK  基础接口属性访问异常 发出 load_failed
+  OK  基础接口属性访问异常 close 恰好一次
+  OK  基础接口属性访问异常 close 在工作线程
+  OK  基础接口属性访问异常 close 先于 load_failed
+  OK  基础接口属性访问异常 未发 chats_ready
+
+  -- 场景：诊断接口调用异常
+  OK  诊断接口调用异常 等待自然结束
+  OK  诊断接口调用异常 create 已成功返回数据源
+  OK  诊断接口调用异常 发出 load_failed
+  OK  诊断接口调用异常 close 恰好一次
+  OK  诊断接口调用异常 close 在工作线程
+  OK  诊断接口调用异常 close 先于 load_failed
+  OK  诊断接口调用异常 未发 chats_ready
+
+  -- 场景：诊断结构错误
+  OK  诊断结构错误 等待自然结束
+  OK  诊断结构错误 create 已成功返回数据源
+  OK  诊断结构错误 发出 load_failed
+  OK  诊断结构错误 close 恰好一次
+  OK  诊断结构错误 close 在工作线程
+  OK  诊断结构错误 close 先于 load_failed
+  OK  诊断结构错误 未发 chats_ready
+
+  -- 场景：普通接口调用异常
+  OK  普通接口调用异常 等待自然结束
+  OK  普通接口调用异常 create 已成功返回数据源
+  OK  普通接口调用异常 发出 load_failed
+  OK  普通接口调用异常 close 恰好一次
+  OK  普通接口调用异常 close 在工作线程
+  OK  普通接口调用异常 close 先于 load_failed
+  OK  普通接口调用异常 未发 chats_ready
+  OK  create 抛异常整体失败
+  OK  create 抛异常不调 close（无实例）
+  OK  create 返回 None 整体失败
+
+[E2修正] close 属性哨兵变体：缺失 / None / 123 / 属性访问异常 / close 抛异常
+  OK  absent 无 close 仍成功
+  OK  absent 未记清理异常
+  OK  close=None 仍发 chats_ready
+  OK  close=None 记录契约异常
+  OK  close=123 仍发 chats_ready
+  OK  close=123 记录契约异常
+  OK  close 属性异常仍发 chats_ready
+  OK  close 属性异常记录清理异常
+  OK  close() 抛异常仍发 chats_ready
+  OK  close() 抛异常记录清理异常
+  OK  失败+close失败 仍发 load_failed
+  OK  失败+close失败 保留原始业务异常
+  OK  失败+close失败 未被 close 异常覆盖
+  OK  失败+close失败 close 已尝试一次
+  OK  失败+close失败 记录清理异常
+
+[E2修正] 协作取消：start 前取消
+  OK  启动前取消 线程自然结束
+  OK  启动前取消 create 未被调用
+  OK  启动前取消 未发 chats_ready
+  OK  启动前取消 未发 load_failed
+
+[E2修正] 协作取消：create 阻塞期间取消
+  OK  等待进入 create
+  OK  create 阻塞取消 线程自然结束
+  OK  create 阻塞取消 create 恰好一次
+  OK  create 阻塞取消 数据源已创建
+  OK  create 阻塞取消 close 恰好一次
+  OK  create 阻塞取消 close 在工作线程
+  OK  create 阻塞取消 后续接口未调用
+  OK  create 阻塞取消 未发 chats_ready
+  OK  create 阻塞取消 未发 load_failed
+
+[E2修正] 协作取消：list_message_chats 阻塞期间取消
+  OK  等待进入 list_message_chats
+  OK  列表阻塞取消 线程自然结束
+  OK  列表阻塞取消 close 恰好一次
+  OK  列表阻塞取消 close 在工作线程
+  OK  列表阻塞取消 未发 chats_ready
+  OK  列表阻塞取消 未发 load_failed
+
+[E2最终修正] 严格属性读取：缺失 / AttributeError / 其他异常 / 动态 __getattr__
+  OK  A 诊断属性 AttributeError 等待自然结束
+  OK  A 工厂成功创建数据源
+  OK  A 整体加载失败
+  OK  A 未发 chats_ready
+  OK  A 未回退普通接口
+  OK  A close 恰好一次
+  OK  A close 在工作线程
+  OK  B close 属性 AttributeError 等待自然结束
+  OK  B 业务加载成功
+  OK  B 仍发 chats_ready
+  OK  B 未发 load_failed
+  OK  B 记录清理异常日志
+  OK  C[list_message_chats] 整体加载失败
+  OK  C[list_message_chats] 数据源已创建并 close 一次
+  OK  C[list_message_chats] close 在工作线程
+  OK  C[list_message_chats] 未发 chats_ready
+  OK  C[list_message_chats] 线程自然结束
+  OK  C[get_messages] 整体加载失败
+  OK  C[get_messages] 数据源已创建并 close 一次
+  OK  C[get_messages] close 在工作线程
+  OK  C[get_messages] 未发 chats_ready
+  OK  C[get_messages] 线程自然结束
+  OK  D 普通回退加载成功
+  OK  D 普通接口被调用一次
+  OK  D 适配器统计为零
+  OK  D 数据源正确关闭
+  OK  D 未误判诊断存在
+  OK  E 动态诊断接口加载成功
+  OK  E 优先调用动态诊断接口
+  OK  E 未回退普通接口
+  OK  E 数据源正确关闭
+  OK  E 线程自然结束
+
+[9.4/9.4.1] 页面工厂注入与异步加载
+  OK  19 构造期未同步查询
+  OK  19 列表在后台加载完成
+  OK  19 create 在后台线程
+  OK  19 列表读取在后台线程
+  OK  None 工厂进入 CONFIG_ERROR
+  OK  CONFIG_ERROR 未启动 Loader
+  OK  CONFIG_ERROR 搜索禁用
+  OK  20 首项全部会话
+  OK  20 下拉文本为 name
+  OK  20 userData 为 username
+  OK  20 映射表正确
+  OK  重名靠 username 区分
+  OK  34 无有效会话进入 EMPTY_CHATS
+  OK  34 仅保留全部会话
+  OK  35 状态含异常
+  OK  35 适配器异常数
+  OK  35 Loader 异常数
+  OK  35 合计异常数
+
+[9.4.1] MainWindow 工厂注入集成（85）
+  OK  85 MainWindow 持有工厂
+  OK  85 工厂注入 SearchPage
+  OK  85 页面未进入 CONFIG_ERROR
+  OK  85 下拉已填充 username
+  OK  85 页面不持有数据源实例
+  OK  85 MainWindow 不持有数据源实例
+
+[9.4.1] Loader 最低关闭保护（87，真实 closeEvent 链路）
+  OK  87 Loader 已运行
+  OK  87 运行中关闭被拦截
+  OK  87 阻塞未释放时 Loader 仍在运行
+  OK  87 阻塞未释放时 Loader 尚未结束
+  OK  87 Loader 引用未丢失
+  OK  87 Loader 有界等待自然结束
+  OK  87 Loader 自然结束后引用清理
+
+结果: 193 passed, 0 failed
+
+==== _test_gui_e4_lifecycle.py ====
+
+[补充] Worker 创建 / 准备异常安全复位
+  OK  构造失败后无 Worker 引用
+  OK  构造失败后 cleanup 复位
+  OK  构造失败后开始按钮恢复
+  OK  构造失败后页面空闲
+  OK  连接失败后无 Worker 引用
+  OK  连接失败后 cleanup 复位
+  OK  连接失败后页面空闲
+
+[T1] 启动异常确认窗口：期限内保留 / 逾期清理 / 延迟启动不被销毁
+  OK  期限内 Worker 引用保留
+  OK  期限内 meta 保留
+  OK  期限内页面非空闲
+  OK  期限内未 deleteLater
+  OK  逾期后未启动 Worker 被清理
+  OK  逾期后 cleanup 复位
+  OK  逾期后页面空闲
+  OK  延迟启动：窗口内引用保留
+  OK  延迟启动：窗口内非空闲
+  OK  延迟启动：线程确实进入运行
+  OK  延迟启动：结束后引用清理
+  OK  延迟启动：结束后空闲
+
+[T2] 状态分类优先级（finished > running > started 冲突 unknown）
+  OK  ExportPage started+finished 判 finished
+  OK  ExportPage started 冲突归 unknown
+  OK  ExportPage 状态异常归 unknown
+  OK  ExportPage finished 优先于 running
+  OK  ExportPage 联合证据判 never_started
+  OK  SearchPage started+finished 判 finished
+  OK  SearchPage started 冲突归 unknown
+  OK  SearchPage 状态异常归 unknown
+  OK  SearchPage finished 优先于 running
+  OK  SearchPage 联合证据判 never_started
+
+[T3] ExportPage start/join 定时器绑定任务，过期回调不影响新任务
+  OK  旧任务已创建
+  OK  旧任务 start_timer 已启动
+  OK  旧任务进入 Join 轮询后引用保留
+  OK  旧任务 join_timer 已启动
+  OK  旧任务结束后引用清理
+  OK  旧任务 start_timer 已停
+  OK  旧任务 join_timer 已停
+  OK  新任务已创建
+  OK  新任务引用与旧记录不同
+  OK  过期回调后新任务引用未被替换
+  OK  过期回调后新任务 meta 未被替换
+  OK  过期回调未改动新任务 meta 状态
+  OK  新任务结束后空闲
+
+[T3] SearchPage Loader / Worker 的 start/join 定时器分别绑定，互不交叉
+  OK  Worker 旧 start_timer 已启动
+  OK  Loader 旧 start_timer 已启动
+  OK  Worker 旧 join_timer 已启动
+  OK  Loader 旧 join_timer 已启动
+  OK  Worker 过期回调未替换新 Worker
+  OK  Worker 过期回调未替换新 Worker meta
+  OK  Loader 过期回调未替换新 Loader
+  OK  Loader 过期回调未替换新 Loader meta
+  OK  Worker 旧 join_timer 已随过期回调停止
+  OK  Loader 旧 join_timer 已随过期回调停止
+
+[T4] SearchWorker 构造异常：先等初始 Loader 结束，再验证 Worker 复位
+  OK  初始 Loader 已进入
+  OK  初始 Loader 已清理
+  OK  构造函数确实被调用
+  OK  构造失败后无 Worker 引用
+  OK  构造失败后 cleanup 复位
+  OK  构造失败后页面空闲
+
+[T5] SearchPage Loader + Worker 同时在册，联合取消 / 联合空闲
+  OK  Loader 已进入
+  OK  Worker 已进入
+  OK  双任务活动时关闭返回 False
+  OK  Loader 取消 1 次
+  OK  Worker 取消 1 次
+  OK  关闭后进入 CLOSING
+  OK  双任务活动时页面非空闲
+  OK  重复关闭 Loader 取消仍 1 次
+  OK  重复关闭 Worker 取消仍 1 次
+  OK  Loader 结束后引用清理
+  OK  Worker 仍活动时页面非空闲
+  OK  Worker 结束后引用清理
+  OK  双任务结束后页面空闲
+
+[T6] MainWindow 协调：两种完成顺序，批准仅一次
+  OK  导出先结束 导出 Worker 已进 run
+  OK  导出先结束 搜索 Worker 已进 run
+  OK  导出先结束 导出引用存在
+  OK  导出先结束 搜索引用存在
+  OK  导出先结束 双任务活动时窗口被拦截
+  OK  导出先结束 导出先结束、搜索活动时仍未完成
+  OK  导出先结束 导出先结束窗口仍拦截
+  OK  导出先结束 双任务结束后 all_done
+  OK  导出先结束 最终关闭批准一次
+  OK  搜索先结束 导出 Worker 已进 run
+  OK  搜索先结束 搜索 Worker 已进 run
+  OK  搜索先结束 导出引用存在
+  OK  搜索先结束 搜索引用存在
+  OK  搜索先结束 双任务活动时窗口被拦截
+  OK  搜索先结束 搜索先结束、导出活动时仍未完成
+  OK  搜索先结束 搜索先结束窗口仍拦截
+  OK  搜索先结束 双任务结束后 all_done
+  OK  搜索先结束 最终关闭批准一次
+
+[T7] 关闭请求后拒绝新任务（已有真实 Worker / Loader，身份不变）
+  OK  Export 旧 Worker 已在册
+  OK  Export 关闭标记已置位
+  OK  Export 关闭后未创建新线程
+  OK  Export 旧 Worker meta 身份不变
+  OK  Export 关闭标记仍有效
+  OK  Search 旧 Worker 已在册
+  OK  Search 关闭标记已置位
+  OK  Search 关闭后未创建新 Worker
+  OK  Search 旧 Worker meta 身份不变
+  OK  Search 关闭标记仍有效
+  OK  Search 旧 Loader 已在册
+  OK  Search Loader 关闭标记已置位
+  OK  Search 关闭后未创建新 Loader
+  OK  Search 旧 Loader meta 身份不变
+  OK  Search Loader 关闭标记仍有效
+
+[T8] meta=None 时也必须 wait(0) 成功后才清理引用（桩 + 真实线程）
+  OK  Export 桩 meta=None 首次 wait 失败后引用保留
+  OK  Export 桩 meta=None 未 deleteLater
+  OK  Export 桩 meta=None 未伪造 join_confirmed
+  OK  Export 桩 wait 成功后引用清理
+  OK  Export 桩 wait 成功后空闲
+  OK  Search 桩 meta=None 首次 wait 失败后引用保留
+  OK  Search 桩 meta=None 未 deleteLater
+  OK  Search 桩 wait 成功后引用清理
+  OK  Search 桩 wait 成功后空闲
+  OK  Export 真实线程 meta=None 阻塞时引用保留
+  OK  Export 真实线程未 deleteLater
+  OK  Export 真实线程未伪造 join_confirmed
+  OK  Export 真实线程未退出前页面非空闲
+  OK  Export 真实线程退出后引用清理
+  OK  Export 真实线程退出后空闲
+  OK  Search 真实线程 meta=None 阻塞时引用保留
+  OK  Search 真实线程未伪造 join_confirmed
+  OK  Search 真实线程未退出前页面非空闲
+  OK  Search 真实线程退出后引用清理
+  OK  Search 真实线程退出后空闲
+  OK  wait 抛 ValueError 后引用保留
+  OK  wait 抛 ValueError 后未 deleteLater
+  OK  wait 抛 ValueError 后未伪造 join_confirmed
+
+[T9] 忙碌关闭：真实警告定时器出提示，后台完成后停止，不 terminate
+  OK  忙碌时关闭被拦截
+  OK  忙碌时 Worker 引用保留
+  OK  警告定时器真实启动
+  OK  状态栏出现真实等待提示
+  OK  未调用 terminate
+  OK  Worker 结束后 all_done
+  OK  后台完成后警告定时器已停止
+  OK  后续正常关闭被批准一次
+
+[补充] 业务完成信号不等于线程结束
+  OK  业务完成后 Worker 引用仍保留
+  OK  业务完成后页面仍非空闲
+  OK  线程结束后引用清理
+  OK  线程结束后空闲
+
+[补充] finished 后 wait 延迟确认
+  OK  join 延迟期间 Worker 引用保留
+  OK  join 延迟期间非空闲
+  OK  wait 成功后引用清理
+  OK  wait 成功后空闲
+
+[补充] 关闭重入与取消幂等
+  OK  重入期间窗口保持打开
+  OK  重复关闭只发一次取消
+  OK  收尾后 all_background_done
+  OK  最终关闭只批准一次
+
+[补充] Loader 取消：CLOSING 与 join 清理上报
+  OK  Loader 已进入阻塞
+  OK  Loader 活动时关闭返回 False
+  OK  关闭后进入 CLOSING
+  OK  未新增 LOAD_CANCELLED 状态
+  OK  Loader 活动时页面非空闲
+  OK  Loader join 后引用清理
+  OK  Loader 结束后页面空闲
+
+[T11] 关闭流程中业务回调保持 CLOSING，直到线程安全清理
+  OK  Worker 活动时进入 CLOSING
+  OK  cancelled 后仍为 CLOSING
+  OK  failed 后仍为 CLOSING
+  OK  done 后仍为 CLOSING
+  OK  Join 完成前页面非空闲
+  OK  Worker 退出后引用清理
+  OK  Worker 退出后页面空闲
+  OK  Loader 活动时进入 CLOSING
+  OK  chats_ready 后仍为 CLOSING
+  OK  load_failed 后仍为 CLOSING
+  OK  Loader Join 完成前页面非空闲
+  OK  Loader 退出后引用清理
+  OK  Loader 退出后页面空闲
+  [debug] end 真实登记线程: 33, 仍运行: 0, wait 未退出: 0, 类型: {'StartRaiseButRunsWorker': 1, 'ChatListLoader': 15, 'JoinHoldExportWorker': 1, 'ControlledExportWorker': 6, 'DualStub': 2, 'ControlledSearchWorker': 4, 'RealBlockExportWorker': 1, 'RealBlockSearchThread': 1, 'LateJoinExportWorker': 1, 'SlowJoinExportWorker': 1}
+  OK  end 无仍在运行的真实线程
+  OK  end 登记线程均有界退出
+
+结果: 169 passed, 0 failed
+
+==== _test_gui_export.py ====
+  OK  页面创建
+  OK  6个会话
+  OK  搜索过滤
+  OK  勾选
+  OK  计数更新
+  OK  全选
+  OK  取消全选
+  OK  搜索过滤2
+  OK  搜索内全选2个
+  OK  过滤清除后保留选择
+  OK  清除
+  OK  格式
+  OK  任务启动
+  OK  完成
+  OK  空闲关闭
+  OK  运行中
+  OK  首次关闭被忽略
+  OK  线程结束后 worker 清理
+  OK  开始晚于结束阻止
+  OK  日期相同允许
+  OK  page3 完成
+  OK  page3 清理
+  OK  目录不存在阻止
+  OK  page5 第一次完成
+  OK  page5 第一次清理
+  OK  第二个任务新 worker
+  OK  第二次任务运行中
+  OK  page5 第二次完成
+  OK  page5 第二次清理
+  OK  page6 取消
+  OK  page6 取消后 worker 清理
+  OK  取消后创建新 worker
+  OK  新 worker 运行中
+  OK  page6 完成
+  OK  page6 重启后清理
+  OK  失败提示
+  OK  失败后开始按钮恢复
+  OK  失败后取消按钮禁用
+  OK  失败后 worker 清理
+  OK  失败后 cleanup 清除
+  OK  失败后可重启
+  OK  page7 重启完成
+  OK  page7 重启后清理
+  OK  清理中关闭被忽略
+  OK  清理后可关闭
+  OK  长时间任务运行中
+  OK  关闭被忽略
+  OK  长时间任务结束后 worker 清理
+  (长任务实测等待 5.5s)
+
+结果: 48 passed, 0 failed
+
+==== _test_gui_files.py ====
+test_delete_after_deleted_external (__main__.TestFilesPage.test_delete_after_deleted_external) ... ok
+test_delete_dir (__main__.TestFilesPage.test_delete_dir) ... ok
+test_delete_during_dialog (__main__.TestFilesPage.test_delete_during_dialog) ... ok
+test_delete_no (__main__.TestFilesPage.test_delete_no) ... ok
+test_delete_oserror (__main__.TestFilesPage.test_delete_oserror) ... ok
+test_delete_outside (__main__.TestFilesPage.test_delete_outside) ... ok
+test_delete_yes (__main__.TestFilesPage.test_delete_yes) ... ok
+test_deleted_external (__main__.TestFilesPage.test_deleted_external) ... ok
+test_dir_not_exist (__main__.TestFilesPage.test_dir_not_exist) ... ok
+test_list_files (__main__.TestFilesPage.test_list_files) ... ok
+test_open_file (__main__.TestFilesPage.test_open_file) ... ok
+test_open_file_error (__main__.TestFilesPage.test_open_file_error) ... ok
+test_open_folder (__main__.TestFilesPage.test_open_folder) ... ok
+test_open_folder_deleted_external (__main__.TestFilesPage.test_open_folder_deleted_external) ... ok
+test_open_folder_error (__main__.TestFilesPage.test_open_folder_error) ... ok
+test_path_readonly (__main__.TestFilesPage.test_path_readonly) ... ok
+test_refresh (__main__.TestFilesPage.test_refresh) ... ok
+test_scandir_error (__main__.TestFilesPage.test_scandir_error) ... ok
+test_stat_error_skipped (__main__.TestFilesPage.test_stat_error_skipped) ... ok
+test_symlink (__main__.TestFilesPage.test_symlink) ... skipped "无法创建符号链接: [WinError 1314] 客户端没有所需的特权。: 'C:\\\\Users\\\\18740\\\\AppData\\\\Local\\\\Temp\\\\tmpcxvdt33_\\\\real.txt' -> 'C:\\\\Users\\\\18740\\\\AppData\\\\Local\\\\Temp\\\\tmpcxvdt33_\\\\link.txt'"
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.060s
+
+OK (skipped=1)
+
+==== _test_gui_main.py ====
+  OK  主窗口创建
+  OK  6页面存在
+  OK  Loader 完成
+  OK  切换不重建
+  OK  导出页同步
+  OK  文件页同步
+  OK  真实导出 Worker 已创建
+  OK  真实导出任务完成清理
+  OK  导出桩已进入运行
+  OK  运行期间切换页面未重建实例
+  OK  运行期间 Worker 引用保持
+  OK  导出桩结束清理
+  OK  导出桩线程有界结束
+  OK  搜索 Worker 已创建
+  OK  搜索完成清理
+  OK  取消桩已进入运行
+  OK  取消后引用清理
+  OK  取消桩线程有界结束
+  OK  新搜索 Worker
+  OK  重启搜索清理
+  OK  双桩均已进入运行
+  OK  双运行
+  OK  首次关闭拦截
+  OK  双 Worker 清理
+  OK  双桩线程有界结束
+  OK  单运行导出桩已进入
+  OK  单关闭拦截
+  OK  单 Worker 清理
+  OK  单桩线程有界结束
+  OK  单 Worker 窗口最终关闭
+  OK  w2 Loader 完成
+  OK  错峰双桩均已进入运行
+  OK  错峰首次拦截
+  OK  搜索桩有界结束
+  OK  搜索先清理
+  OK  导出仍运行
+  OK  错峰窗口未关闭
+  OK  导出桩有界结束
+  OK  导出最终清理
+  OK  错峰最终关闭
+  OK  错峰双桩线程有界结束
+  OK  w3 Loader 完成
+  OK  独立单桩已进入运行
+  OK  独立单拦截
+  OK  独立单清理
+  OK  独立单桩线程有界结束
+  OK  独立单最终关闭
+  OK  最终 Worker 清理
+
+结果: 48 passed, 0 failed
+
+==== _test_gui_real_source.py ====
+  OK  真实工厂标识
+  OK  独立实例策略
+  OK  每次 create 独立底层连接
+  OK  底层连接参数保留
+  OK  会话列表代理
+  OK  诊断返回结构
+  OK  消息查询参数透传
+  OK  只读属性代理
+  OK  关闭幂等第一次
+  OK  关闭幂等第二次
+  OK  关闭后拒绝读取
+  OK  第二次数据源未受影响
+  OK  动态 provider 生效
+  OK  无效数据目录提前失败
+  OK  空 database 拒绝
+
+结果: 15 passed, 0 failed
+
+==== _test_gui_search_page_fake.py ====
+  OK  工厂注入页面
+  OK  页面不保存 _db
+  OK  Loader 完成
+  OK  下拉按 Loader 会话填充
+  OK  无工厂进入配置错误
+  OK  配置错误未创建 Worker
+  OK  配置错误下拉仅全部会话
+  OK  页面不保存 _db
+  OK  已创建 Worker
+  OK  Worker 持有工厂
+  OK  正常完成显示命中
+  OK  结果行数正确
+  OK  完成后 Worker 引用清理
+  OK  无匹配正常完成
+  OK  无匹配空结果
+  OK  无匹配不算失败
+  OK  空关键词提示错误
+  OK  空关键词未启动 Worker
+  OK  空关键词未读取消息
+  OK  指定会话传入 {username,name}
+  OK  只命中选中会话
+  OK  未搜索未选中会话
+  OK  全部会话传 None
+  OK  开始日期传递
+  OK  结束日期传递
+  OK  重复点击场景已进入阻塞位置
+  OK  重复点击未新建 Worker
+  OK  仍只有一个活动 Worker
+  OK  重复点击场景 线程已结束并清理
+  OK  取消场景已进入阻塞位置
+  OK  运行期间取消场景 线程已结束并清理
+  OK  取消后显示已取消
+  OK  取消后恢复搜索按钮
+  OK  取消后禁用取消按钮
+  OK  部分失败显示提示
+  OK  部分失败保留成功结果
+  OK  部分失败提示含失败会话
+  OK  执行期异常按部分失败提示
+  OK  任务正常完成进入 SEARCH_PARTIAL
+  OK  统计 partial=True
+  OK  保留失败会话信息
+  OK  未误判为 SEARCH_FAILED
+  OK  部分失败后恢复搜索按钮
+  OK  未知进度进入不确定态
+  OK  未知进度搜索无异常完成
+  OK  已知进度完成 (1,1)
+  OK  第 1 次搜索完成
+  OK  第 2 次搜索完成
+  OK  连续搜索后引用已清理
+  OK  关闭场景已进入阻塞位置
+  OK  关闭先拦截
+  OK  页面关闭场景 线程已结束并清理
+  OK  关闭后无遗留运行 Worker
+  OK  首次搜索命中
+  OK  首次表格有一行
+  OK  首次内部结果保留一条
+  OK  第二次零命中完成
+  OK  第二次表格为空
+  OK  第二次内部结果已清空
+  OK  第二次导出按钮禁用
+  OK  第二次统计零命中
+
+结果: 61 passed, 0 failed
+
+==== _test_gui_search_worker.py ====
+  OK  线程在超时内正常结束
+  OK  正常搜索命中
+  OK  正常完成发 finished_ok
+  OK  工厂 create 恰好一次
+  OK  create 在 Worker 工作线程
+  OK  list_message_chats 在工作线程
+  OK  get_messages 在工作线程
+  OK  close 在工作线程
+  OK  各环节线程均非主线程
+  OK  数据源在工作线程使用
+  OK  无失败/取消
+  OK  总数未知只发一次 (0,0)
+  OK  数据源 close 恰好一次
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  无匹配不发结果列表
+  OK  无匹配 finished_ok matched=0
+  OK  无匹配数据源已关闭
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  空关键词报告输入错误
+  OK  空关键词未调用 create
+  OK  空关键词无成功/取消信号
+  OK  空关键词无进度/结果信号
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  多会话合并 2 条
+  OK  时间倒序
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  指定会话命中 1 条
+  OK  已知总数完成进度 (1,1)
+  OK  未查询其他会话
+  OK  搜索标识为 username
+  OK  指定会话未调用 list_message_chats
+  OK  指定会话 create==get_messages==close 线程
+  OK  指定会话工作线程非主线程
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  只命中选中会话
+  OK  未搜索未选中会话
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  重名只命中选中 username
+  OK  结果 username 为 u2
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  部分失败保留成功结果
+  OK  部分失败 finished_ok 带 partial
+  OK  部分失败记录 failed_chats
+  OK  部分失败有日志提示
+  OK  部分失败不算整体失败
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  数据源异常走 failed
+  OK  数据源异常无成功信号
+  OK  异常路径数据源已关闭
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  会话间取消保留首会话结果
+  OK  取消信号发出
+  OK  取消后不发完整成功
+  OK  取消不报告完整进度
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  前置取消未调用 create
+  OK  前置取消发 cancelled
+  OK  前置取消无进度/结果
+  OK  线程已结束，安全清理
+  OK  Worker 进入数据源调用
+  OK  运行期间取消后线程结束
+  OK  取消信号恰好一次
+  OK  运行期间取消不发 finished_ok
+  OK  运行期间取消无完整进度
+  OK  当前会话结果保留
+  OK  取消后未处理第二会话
+  OK  取消路径数据源已关闭
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  第 1 个 Worker 成功
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  第 2 个 Worker 成功
+  OK  线程已结束，安全清理
+  OK  两次搜索 create 两次
+  OK  两次搜索为不同数据源实例
+  OK  线程在超时内正常结束
+  OK  Worker 调用 search_all_chats
+  OK  结果来自服务层
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  create 异常走 failed
+  OK  create 异常无成功/取消
+  OK  create 异常无数据源实例
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  create 返回 None 走 failed
+  OK  None 工厂无成功信号
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  缺少 get_messages 走 failed
+  OK  契约失败未调用服务
+  OK  契约失败数据源已关闭
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  get_messages getter AttributeError 走 failed
+  OK  属性访问异常未被当作缺失继续
+  OK  属性异常路径数据源已关闭
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  close 失败仍按搜索成功报告
+  OK  close 失败不产生整体 failed
+  OK  close 异常已被内部记录
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  不可调用 close 不覆盖成功
+  OK  不可调用 close 记录清理异常
+  OK  线程已结束，安全清理
+  OK  线程在超时内正常结束
+  OK  动态 __getattr__ 接口可调用并搜索成功
+  OK  动态接口数据源已关闭
+  OK  线程已结束，安全清理
+
+结果: 122 passed, 0 failed
+
+==== _test_gui_search.py ====
+  OK  页面创建
+  OK  Loader 完成
+  OK  空关键词阻止
+  OK  日期反序阻止
+  OK  Worker 已创建
+  OK  全部会话 chats=None
+  OK  搜索完成
+  OK  清理
+  OK  有结果
+  OK  多会话结果
+  OK  指定会话传 {username,name}
+  OK  指定会话结果
+  OK  结果全是张三
+  OK  日期过滤命中1条
+  OK  无结果
+  OK  无结果导出禁用
+  OK  默认日期能搜到
+  OK  导出关键词仍是明天
+  OK  导出scanned是真实扫描数
+  OK  取消场景已进入阻塞位置
+  OK  取消
+  OK  导出完成
+  OK  空闲关闭
+
+结果: 23 passed, 0 failed
+
+==== _test_gui.py ====
+OK 1 主窗口创建
+OK 2 首页显示
+OK 3 导航切换
+OK 4 设置持久化
+
+全部 GUI 测试通过
+
+==== _test_html.py ====
+=== HTML 导出测试 ===
+  OK  1 HTML生成
+  OK  2a 含html标签
+  OK  2b 含head
+  OK  2c 含body
+  OK  2d 含charset
+  OK  3a 正常消息显示
+  OK  3b 发送者显示
+  OK  4a script被转义
+  OK  4b script转义为实体
+  OK  5a 视频相对路径
+  OK  6 目录可复制
+  OK  7a 文件下载链接
+  OK  7b 文件名称显示
+  OK  8a 缺失文件提示
+  OK  9a 索引页生成
+  OK  9b 索引页含链接
+  OK  9c 索引页含会话名
+
+结果: 17 passed, 0 failed
+
+==== _test_media.py ====
+tmp: C:\Users\18740\AppData\Local\Temp\media_test_s2b6hvis
+1. 视频复制 OK: {'src': 'video/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.mp4', 'poster': 'video/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_thumb.jpg'}
+2. 缺 md5 降级 OK
+3. 文件缺失降级 OK
+4. 文件复制 OK: {'src': 'file/报告.pdf', 'name': '报告.pdf', 'size': 100}
+5. 链接卡片不处理 OK
+6. 路径穿越清洗 OK: _.._etc_passwd
+7. 同名去重 OK: file/报告_124.pdf
+8. 空 content OK
+
+全部媒体测试通过
+
+==== _test_real_export_worker.py ====
+  OK  全格式完成信号
+  OK  全格式 done 计数
+  OK  正式目录存在
+  OK  partial 已移除
+  OK  HTML 文件
+  OK  TXT 文件
+  OK  CSV 文件
+  OK  JSON 文件
+  OK  XLSX 文件
+  OK  index.html
+  OK  数据源已关闭
+  OK  TXT 完成信号
+  OK  TXT done=1
+  OK  TXT 无 index
+  OK  TXT 无媒体目录
+  OK  TXT 数据源已关闭
+  OK  日期范围完成
+  OK  日期范围消息数
+  OK  日期范围数据源关闭
+  OK  取消信号
+  OK  取消保留 partial
+  OK  取消数据源关闭
+  OK  输出目录不存在失败
+  OK  输出目录不存在无产物
+  OK  无可用格式失败
+  OK  唯一目录名
+
+结果: 26 passed, 0 failed
+
+==== _test_search_service.py ====
+  OK  正常搜索命中
+  OK  无匹配 matched=0
+  OK  空关键词 error=empty keyword
+  OK  多会话合并
+  OK  时间倒序
+  OK  正常 partial=False
+  OK  分页扫描 5 条
+  OK  max_scan=500 严格截断
+  OK  max_scan=3 严格截断
+  OK  max_scan=1 不超限
+  OK  max_scan=0 不扫描
+  OK  max_scan 充足扫全
+  OK  首页失败 partial=True
+  OK  中间页失败保留结果
+  OK  failed_chats 保存 username
+  OK  error 显示会话名
+  OK  成功会话结果保留
+  OK  partial=True
+  OK  多个失败会话
+  OK  同名不同 username 可区分
+  OK  name=None 回退 username
+  OK  name='' 回退 username
+  OK  name 键缺失回退 username
+  OK  开始前取消 cancelled=True
+  OK  取消不开始新会话
+  OK  前置取消无结果
+  OK  旧调用无 cancel_event
+  OK  完成后未取消
+  OK  scanned 累计
+  OK  会话期间取消：当前会话完成
+  OK  后续会话不再开始
+  OK  取消状态标记
+  OK  旧字段存在: results
+  OK  旧字段存在: scanned
+  OK  旧字段存在: matched
+  OK  旧字段存在: elapsed
+  OK  空关键词 [''] 不查数据源
+  OK  空关键词 [''] 状态字段
+  OK  空关键词 [' '] 不查数据源
+  OK  空关键词 [' '] 状态字段
+  OK  空关键词 ['\t'] 不查数据源
+  OK  空关键词 ['\t'] 状态字段
+
+结果: 42 passed, 0 failed
+
+==== _test_search.py ====
+=== 搜索测试 ===
+  OK  1 中文搜索
+  OK  2 大小写不敏感
+  OK  3 空关键词
+  OK  4 无匹配
+  OK  5 特殊字符
+  OK  6 时间过滤
+  OK  7 类型过滤
+  OK  8 分页遍历
+  OK  9 HTML生成
+  OK  9b HTML含高亮
+  OK  10 HTML转义
+  OK  11 跨会话命中数
+  OK  11b 跨会话不混淆
+  OK  11c 跨会话扫描数
+  OK  12 异常隔离
+  OK  13 非字符串不崩溃
+  OK  14 跨会话异常不扩散
+
+结果: 17 passed, 0 failed
+
+==== _test_text_csv_json.py ====
+=== TXT ===
+  OK  1 TXT生成
+  OK  2 TXT含会话名
+  OK  3 TXT含消息
+  OK  4 TXT含发送者
+=== CSV ===
+  OK  5 CSV生成
+  OK  6 CSV表头
+  OK  7 CSV行数
+  OK  8 CSV字段数
+  OK  9 CSV引号转义
+=== JSON ===
+  OK  10 JSON生成
+  OK  11 JSON可解析
+  OK  12 JSON消息数
+  OK  13 JSON字段
+  OK  14 JSON中文
+  OK  15 JSON空内容
+  OK  16 TXT时间格式
+  OK  17 CSV换行不拆分
+  OK  17b CSV换行内容一致
+
+结果: 18 passed, 0 failed
+
+==== _test_xlsx.py ====
+
+[1] 100 条普通消息
+    OK  100行, 表头/发送者/UID/消息ID 正确
+
+[2] 中文/Emoji/特殊符号/公式注入
+    OK  公式写成文本, 空正文为'', emoji/特殊符号保留
+
+[3] 超长正文 (>32700 字符)
+    OK  切成 2 段, 拼接后完整还原 40000 字
+
+[4] 未知消息类型 / 重复 local_id
+    OK  未知类型原样保留, 跨分片重复 local_id 用 shard 前缀区分
+
+[5] 多 Sheet 切换（把 ROWS_PER_SHEET 调小模拟超限）
+    OK  sheets=['聊天记录_1', '聊天记录_2', '聊天记录_3'] 总数据行=10
+
+[6] 10,000 条性能
+    OK  10000 行, 2.3秒, 峰值内存 0.7 MB, 文件 464 KB
+
+[7] 100,000 条性能
+    OK  100000 行, 53.9秒, 峰值内存 0.7 MB, 文件 4.4 MB
+
+[8] 空会话：应生成只有表头的 xlsx
+    OK  空会话生成表头文件, 1 行
+
+[9] 导出失败时旧文件保留
+    OK  失败后旧文件保留、未被覆盖、临时文件已清理
+
+[10] 每个 sheet 的 autofilter 范围正确
+    OK  sheets=['聊天记录_1', '聊天记录_2', '聊天记录_3'] 每个 autofilter 都到最后一行
+
+[11] local_id=0 保留为 '0'; shard 缺失时 ID 处理
+    OK  local_id=0 -> '0', local_id=None -> '', shard 缺失不加前缀
+
+全部测试通过。输出目录: D:\微信\聊天记录导出助手\02_源码与工具\重制版\tests\_test_xlsx
+
+TOTAL=29 PASS=29 FAIL=0

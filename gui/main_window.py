@@ -23,7 +23,7 @@ class MainWindow(QMainWindow):
 
     def __init__(self, factory=None, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("微信聊天记录管理助手")
+        self.setWindowTitle("微信档案")
         self.resize(1180, 760)
         self.setMinimumSize(980, 620)
 

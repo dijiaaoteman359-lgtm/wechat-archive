@@ -17,14 +17,15 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QTextEdit,
     QGroupBox,
-    QFormLayout,
     QDateEdit,
     QFileDialog,
     QFrame,
     QSpinBox,
     QAbstractSpinBox,
+    QSizePolicy,
 )
 from PySide6.QtCore import Qt, QDate, QSize, QTimer, Signal
+from PySide6.QtGui import QFont
 
 from gui.workers.export_worker import ExportWorker
 from gui.workers.chat_list_loader import ChatListLoader
@@ -409,20 +410,43 @@ class ExportPage(QWidget):
         right.addLayout(fmt_layout)
 
         time_group = QGroupBox("时间范围")
-        time_form = QFormLayout(time_group)
-        time_form.setSpacing(10)
+        time_group.setMinimumHeight(74)
+        time_group.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        time_row = QHBoxLayout(time_group)
+        time_row.setContentsMargins(0, 8, 0, 0)
+        time_row.setSpacing(8)
+        start_label = QLabel("开始")
+        start_label.setObjectName("fieldLabel")
+        to_label = QLabel("至")
+        to_label.setObjectName("fieldLabel")
         self.start_date = QDateEdit()
         self.start_date.setCalendarPopup(True)
         self.start_date.setButtonSymbols(QAbstractSpinBox.NoButtons)
         self.start_date.setDisplayFormat("yyyy-MM-dd")
         self.start_date.setDate(QDate.currentDate().addYears(-5))
+        self.start_date.setMinimumWidth(110)
+        self.start_date.setFixedHeight(38)
+        self.start_date.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.start_date.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.end_date = QDateEdit()
         self.end_date.setCalendarPopup(True)
         self.end_date.setButtonSymbols(QAbstractSpinBox.NoButtons)
         self.end_date.setDisplayFormat("yyyy-MM-dd")
         self.end_date.setDate(QDate.currentDate())
-        time_form.addRow("开始", self.start_date)
-        time_form.addRow("结束", self.end_date)
+        self.end_date.setMinimumWidth(110)
+        self.end_date.setFixedHeight(38)
+        self.end_date.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.end_date.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        date_font = QFont("Microsoft YaHei UI", 10)
+        for field in (self.start_date, self.end_date):
+            field.setFont(date_font)
+            editor = field.findChild(QLineEdit)
+            if editor is not None:
+                editor.setFont(date_font)
+        time_row.addWidget(start_label)
+        time_row.addWidget(self.start_date, 1)
+        time_row.addWidget(to_label)
+        time_row.addWidget(self.end_date, 1)
         right.addWidget(time_group)
 
         limit_row = QHBoxLayout()
@@ -436,8 +460,9 @@ class ExportPage(QWidget):
         self.limit_spin.setSuffix(" 条")
         self.limit_spin.setToolTip("0 表示导出该会话时间范围内的全部消息")
         limit_row.addWidget(limit_label)
-        limit_row.addStretch()
+        limit_row.addSpacing(12)
         limit_row.addWidget(self.limit_spin)
+        limit_row.addStretch()
         right.addLayout(limit_row)
 
         out_group = QGroupBox("输出目录")

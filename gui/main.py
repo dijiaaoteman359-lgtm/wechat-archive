@@ -21,14 +21,20 @@ def _load_cjk_fonts():
         r"C:\Windows\Fonts\msyhbd.ttc",
         r"C:\Windows\Fonts\msyhl.ttc",
         r"C:\Windows\Fonts\simhei.ttf",
+        r"C:\Windows\Fonts\NotoSansSC-VF.ttf",
         r"C:\Windows\Fonts\NotoSerifSC-VF.ttf",
         r"C:\Windows\Fonts\georgia.ttf",
     ):
         if os.path.exists(path):
             QFontDatabase.addApplicationFont(path)
-    app_font = QFont("Microsoft YaHei UI", 9.5)
+    app_font = QFont("Microsoft YaHei UI", 10)
     if not app_font.exactMatch():
-        app_font = QFont("Microsoft YaHei", 9.5)
+        app_font = QFont("Microsoft YaHei", 10)
+    # 固定使用整数磅值与完整字形提示，避免 150% 缩放下的半像素模糊和过度锐化。
+    app_font.setPointSize(10)
+    app_font.setHintingPreference(QFont.HintingPreference.PreferFullHinting)
+    app_font.setStyleStrategy(QFont.StyleStrategy.PreferAntialias)
+    app_font.setKerning(True)
     QApplication.setFont(app_font)
 
 

@@ -18,7 +18,7 @@ from gui.pages.settings_page import APP_ORG, APP_NAME
 def test_main_window():
     app = QApplication.instance() or QApplication([])
     win = MainWindow()
-    assert win.windowTitle() == "微信聊天记录管理助手"
+    assert win.windowTitle() == "微信档案"
     assert win.stack.count() == 6
     print("OK 1 主窗口创建")
 

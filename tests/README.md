@@ -10,10 +10,17 @@
 powershell -ExecutionPolicy Bypass -File .\tests\run_all.ps1
 ```
 
+首次运行前，在工程根目录创建独立测试环境：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-gui.txt -r requirements-dev.txt
+```
+
 或单独运行某个脚本：
 
 ```powershell
-.\.venv-build\Scripts\python.exe .\tests\_test_search.py
+.\.venv\Scripts\python.exe .\tests\_test_search.py
 ```
 
 测试脚本会自动把工程根目录加入 `sys.path`，因此无论从工程根目录还是 `tests/` 目录启动，都能导入根目录下的 `gui`、`exporters`、`wechatauto`、`export` 与 `search`。

@@ -27,7 +27,7 @@ class HomePage(QWidget):
         left.setSpacing(7)
         eyebrow = QLabel("PRIVATE ARCHIVE  /  001")
         eyebrow.setObjectName("eyebrow")
-        title = QLabel("微信聊天记录\n管理助手")
+        title = QLabel("微信档案")
         title.setObjectName("pageTitle")
         subtitle = QLabel("在本机浏览、检索与归档微信聊天记录。原始数据库只读，导出结果独立存放。")
         subtitle.setObjectName("pageSubtitle")

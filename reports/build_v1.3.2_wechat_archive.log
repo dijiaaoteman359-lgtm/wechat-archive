@@ -1,0 +1,84 @@
+160 INFO: PyInstaller: 6.16.0, contrib hooks: 2026.10
+160 INFO: Python: 3.11.6
+185 INFO: Platform: Windows-10-10.0.26200-SP0
+185 INFO: Python environment: C:\Users\18740\AppData\Local\Temp\wechat_build_venv
+187 INFO: Removing temporary files and cleaning cache in C:\Users\18740\AppData\Local\pyinstaller
+335 INFO: Module search paths (PYTHONPATH):
+['C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Scripts\\pyinstaller.exe',
+ 'D:\\豆包\\Doubao\\app\\task-mode-resource\\python-packages',
+ 'D:\\Python\\python311.zip',
+ 'D:\\Python\\DLLs',
+ 'D:\\Python\\Lib',
+ 'D:\\Python',
+ 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv',
+ 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages',
+ 'D:\\微信\\聊天记录导出助手\\02_源码与工具\\重制版',
+ 'D:\\微信\\聊天记录导出助手\\02_源码与工具\\重制版']
+718 INFO: Appending 'datas' from .spec
+720 INFO: checking Analysis
+720 INFO: Building Analysis because Analysis-00.toc is non existent
+720 INFO: Looking for Python shared library...
+720 INFO: Using Python shared library: D:\Python\python311.dll
+720 INFO: Running Analysis Analysis-00.toc
+720 INFO: Target bytecode optimization level: 0
+720 INFO: Initializing module dependency graph...
+722 INFO: Initializing module graph hook caches...
+734 INFO: Analyzing modules for base_library.zip ...
+1915 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PyInstaller\\hooks'
+1918 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PyInstaller\\hooks'
+3910 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PyInstaller\\hooks'
+6074 INFO: Caching module dependency graph...
+6126 INFO: Analyzing D:\微信\聊天记录导出助手\02_源码与工具\重制版\gui\main.py
+6131 INFO: Processing standard module hook 'hook-PySide6.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PyInstaller\\hooks'
+6382 INFO: Processing standard module hook 'hook-shiboken6.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PyInstaller\\hooks'
+6599 INFO: Processing standard module hook 'hook-PySide6.QtNetwork.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PyInstaller\\hooks'
+8130 INFO: Processing standard module hook 'hook-PySide6.QtCore.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PyInstaller\\hooks'
+9460 INFO: Processing standard module hook 'hook-PySide6.QtWidgets.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PyInstaller\\hooks'
+11171 INFO: Processing standard module hook 'hook-PySide6.QtGui.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PyInstaller\\hooks'
+12858 INFO: Processing standard module hook 'hook-_ctypes.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PyInstaller\\hooks'
+12946 INFO: Processing standard module hook 'hook-sqlite3.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PyInstaller\\hooks'
+13366 INFO: Processing standard module hook 'hook-cryptography.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+14690 INFO: hook-cryptography: cryptography does not seem to be using dynamically linked OpenSSL.
+15730 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+15732 INFO: SetuptoolsInfo: initializing cached setuptools info...
+16590 INFO: Processing standard module hook 'hook-platform.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PyInstaller\\hooks'
+16795 INFO: Processing module hooks (post-graph stage)...
+16899 INFO: Performing binary vs. data reclassification (140 entries)
+16976 INFO: Looking for ctypes DLLs
+17068 INFO: Analyzing run-time hooks ...
+17071 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+17075 INFO: Including run-time hook 'pyi_rth_cryptography_openssl.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks'
+17076 INFO: Including run-time hook 'pyi_rth_pyside6.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+17078 INFO: Processing pre-find-module-path hook 'hook-_pyi_rth_utils.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+17082 INFO: Processing standard module hook 'hook-_pyi_rth_utils.py' from 'C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PyInstaller\\hooks'
+17096 INFO: Creating base_library.zip...
+17124 INFO: Looking for dynamic libraries
+17567 INFO: Extra DLL search directories (AddDllDirectory): ['C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\shiboken6']
+17567 INFO: Extra DLL search directories (PATH): ['C:\\Users\\18740\\AppData\\Local\\Temp\\wechat_build_venv\\Lib\\site-packages\\PySide6']
+23825 INFO: Warnings written to D:\微信\聊天记录导出助手\02_源码与工具\重制版\build\WeChatExportTool\warn-WeChatExportTool.txt
+23857 INFO: Graph cross-reference written to D:\微信\聊天记录导出助手\02_源码与工具\重制版\build\WeChatExportTool\xref-WeChatExportTool.html
+23890 INFO: checking PYZ
+23891 INFO: Building PYZ because PYZ-00.toc is non existent
+23891 INFO: Building PYZ (ZlibArchive) D:\微信\聊天记录导出助手\02_源码与工具\重制版\build\WeChatExportTool\PYZ-00.pyz
+24157 INFO: Building PYZ (ZlibArchive) D:\微信\聊天记录导出助手\02_源码与工具\重制版\build\WeChatExportTool\PYZ-00.pyz completed successfully.
+24167 INFO: checking PKG
+24167 INFO: Building PKG because PKG-00.toc is non existent
+24167 INFO: Building PKG (CArchive) 微信档案.pkg
+24203 INFO: Building PKG (CArchive) 微信档案.pkg completed successfully.
+24204 INFO: Bootloader C:\Users\18740\AppData\Local\Temp\wechat_build_venv\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+24204 INFO: checking EXE
+24204 INFO: Building EXE because EXE-00.toc is non existent
+24204 INFO: Building EXE from EXE-00.toc
+24204 INFO: Copying bootloader EXE to D:\微信\聊天记录导出助手\02_源码与工具\重制版\build\WeChatExportTool\微信档案.exe
+24340 INFO: Copying icon to EXE
+24392 INFO: Copying version information to EXE
+24444 INFO: Copying 0 resources to EXE
+24445 INFO: Embedding manifest in EXE
+24484 INFO: Appending PKG archive to EXE
+24545 INFO: Fixing EXE headers
+24941 INFO: Building EXE from EXE-00.toc completed successfully.
+24949 INFO: checking COLLECT
+24950 INFO: Building COLLECT because COLLECT-00.toc is non existent
+24953 INFO: Building COLLECT COLLECT-00.toc
+30614 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+30623 INFO: Build complete! The results are available in: D:\微信\聊天记录导出助手\02_源码与工具\重制版\dist

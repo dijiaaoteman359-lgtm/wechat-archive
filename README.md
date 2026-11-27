@@ -1,4 +1,4 @@
-# 微信聊天记录管理助手 v1.3.1
+# 微信档案 v1.3.2
 
 面向 Windows 的本地微信 4.x 聊天记录浏览、检索与导出工具，并附带同一套视觉语言的 Android 手机阅读版。所有读取和导出都在本机完成，不上传聊天内容，不修改微信原始数据库。
 
@@ -17,12 +17,12 @@
 
 ### 方式一：独立发布版
 
-解压发布 ZIP 后，双击 `微信聊天记录管理助手.exe`。不需要安装 Python，也不需要手动安装依赖。
+解压发布 ZIP 后，双击 `微信档案.exe`。不需要安装 Python，也不需要手动安装依赖。
 
 ### 方式二：源码运行
 
 ```powershell
-cd D:\聊天记录导出助手\重制版
+cd D:\微信\聊天记录导出助手\02_源码与工具\重制版
 python -m pip install -r requirements-gui.txt
 python -m gui.main
 ```
@@ -94,7 +94,7 @@ python export.py --dbdir "D:\微信\聊天记录\xwechat_files" --account 账号
 
 ```powershell
 $env:JAVA_HOME = "D:\IDEA\JDK17"
-cd D:\聊天记录导出助手\重制版\mobile_android
+cd D:\微信\聊天记录导出助手\02_源码与工具\重制版\mobile_android
 & "C:\Users\<用户名>\.gradle\wrapper\dists\gradle-8.7-bin\<hash>\gradle-8.7\bin\gradle.bat" assembleRelease --no-daemon
 ```
 
@@ -136,7 +136,7 @@ cd D:\聊天记录导出助手\重制版\mobile_android
 构建环境为 Python 3.11.6、PySide6 6.12.0、Windows 11。
 
 ```powershell
-cd D:\聊天记录导出助手\重制版
+cd D:\微信\聊天记录导出助手\02_源码与工具\重制版
 python -m pip install -r requirements-dev.txt
 
 $env:QT_QPA_PLATFORM = "offscreen"
@@ -154,16 +154,16 @@ python tests\_test_gui_real_source.py
 powershell -ExecutionPolicy Bypass -File .\tests\run_all.ps1
 ```
 
-全量回归日志保存在 `docs\验收记录\regression_v1.3.1\`：29 个测试脚本退出码均为 0，显式统计 1,995 passed / 0 failed / 11 skipped；`_test_gui.py`、`_test_media.py`、`_test_xlsx.py` 以“全部通过”收尾。测试使用 FakeDB 时不会读取或修改真实微信数据库；真实联调只做只读取数。
+v1.3.2 全量回归日志保存在 `reports\test_run_v1.3.2_wechat_archive.log`：29 个测试脚本退出码均为 0，全部通过。测试使用 FakeDB 时不会读取或修改真实微信数据库；真实联调只做只读取数。
 
 ## 打包
 
 ```powershell
-cd D:\聊天记录导出助手\重制版
+cd D:\微信\聊天记录导出助手\02_源码与工具\重制版
 .venv-build\Scripts\pyinstaller.exe -y --clean packaging\WeChatExportTool.spec
 ```
 
-输出目录为 `dist\微信聊天记录管理助手\`，可直接压缩为发布 ZIP。`packaging\WeChatExportTool.spec` 已按新目录结构调整 `project_root`、文档与版本资源的路径。
+输出目录为 `dist\微信档案\`，可直接压缩为发布 ZIP。`packaging\WeChatExportTool.spec` 已按新目录结构调整 `project_root`、文档与版本资源的路径。
 
 ## 数据与安全边界
 

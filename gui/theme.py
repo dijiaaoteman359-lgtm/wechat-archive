@@ -38,8 +38,8 @@ NAV_RULE = "#2B2B24"
 
 GLOBAL_QSS = f"""
 * {{
-    font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif;
-    font-size: 9.5pt;
+    font-family: "Microsoft YaHei UI", "Noto Sans SC", "Segoe UI", sans-serif;
+    font-size: 10pt;
     color: {PRIMARY_TEXT};
 }}
 QMainWindow, QDialog, QWidget#appRoot {{ background: {PAGE_BG}; }}
@@ -62,14 +62,14 @@ QLabel#brandLogo {{
 }}
 QLabel#brandName {{
     color: #F4EEE1;
-    font-family: "Noto Serif SC", "SimSun";
-    font-size: 12.5pt;
+    font-family: "Noto Serif SC", "Microsoft YaHei UI";
+    font-size: 12pt;
     font-weight: 600;
 }}
-QLabel#brandSub {{ color: {NAV_MUTED}; font-family: "Georgia"; font-size: 7.5pt; }}
-QLabel#navSection {{ color: {ACCENT}; font-size: 7.5pt; font-weight: 600; }}
-QLabel#navFootnote {{ color: {NAV_MUTED}; font-size: 8.5pt; }}
-QLabel#navVersion {{ color: {NAV_MUTED}; font-family: "Georgia"; font-size: 8pt; }}
+QLabel#brandSub {{ color: {NAV_MUTED}; font-family: "Georgia"; font-size: 8pt; }}
+QLabel#navSection {{ color: {ACCENT}; font-size: 8pt; font-weight: 600; }}
+QLabel#navFootnote {{ color: {NAV_MUTED}; font-size: 9pt; }}
+QLabel#navVersion {{ color: {NAV_MUTED}; font-family: "Georgia"; font-size: 9pt; }}
 
 QPushButton {{
     background: transparent;
@@ -142,6 +142,17 @@ QFrame#panel, QFrame#settingsCard, QFrame#logCard, QFrame#aboutCard {{
     border: 1px solid {BORDER};
     border-radius: 2px;
 }}
+QFrame#aboutLetter {{
+    background: #F7F2E8;
+    border: 1px solid {BORDER};
+    border-left: 3px solid {ACCENT};
+    border-radius: 0px;
+}}
+QScrollArea#aboutScroll {{
+    background: {PAGE_BG};
+    border: none;
+}}
+QWidget#aboutContent {{ background: {PAGE_BG}; }}
 QFrame#aboutHero {{
     background: transparent;
     border: none;
@@ -175,7 +186,7 @@ QLabel#heroSealLetter {{
     font-family: "Georgia";
     font-size: 28pt;
 }}
-QLabel#heroSealMeta {{ color: {MUTED_TEXT}; font-family: "Georgia"; font-size: 7pt; }}
+QLabel#heroSealMeta {{ color: {MUTED_TEXT}; font-family: "Georgia"; font-size: 8pt; }}
 QLabel#chip {{
     background: transparent;
     border: none;
@@ -183,7 +194,7 @@ QLabel#chip {{
     border-radius: 0px;
     color: {ACCENT};
     padding: 2px 8px 4px 0px;
-    font-size: 8pt;
+    font-size: 9pt;
 }}
 QLabel#stepNumber {{
     background: transparent;
@@ -209,6 +220,11 @@ QLineEdit, QComboBox, QDateEdit, QTextEdit, QSpinBox {{
     min-height: 20px;
     selection-background-color: {ACCENT};
     selection-color: #FFF9EC;
+}}
+QDateEdit {{
+    padding: 5px 10px;
+    font-family: "Microsoft YaHei UI", "Noto Sans SC", "Segoe UI", sans-serif;
+    font-size: 10pt;
 }}
 QDateEdit::drop-down {{
     border: none;
@@ -336,36 +352,43 @@ QProgressBar {{
 }}
 QProgressBar::chunk {{ background: {ACCENT}; border-radius: 0px; }}
 
-QLabel#eyebrow {{ color: {ACCENT}; font-family: "Georgia"; font-size: 8pt; }}
+QLabel#eyebrow {{ color: {ACCENT}; font-family: "Georgia"; font-size: 9pt; }}
 QLabel#pageTitle {{
-    font-family: "Noto Serif SC", "SimSun";
-    font-size: 25pt;
+    font-family: "Noto Serif SC", "Microsoft YaHei UI";
+    font-size: 24pt;
     font-weight: 600;
     color: {INK};
 }}
-QLabel#pageSubtitle {{ font-size: 9.5pt; color: {SECONDARY_TEXT}; }}
+QLabel#pageSubtitle {{ font-size: 10pt; color: {SECONDARY_TEXT}; }}
 QLabel#sectionTitle {{
-    font-family: "Noto Serif SC", "SimSun";
-    font-size: 12.5pt;
+    font-family: "Noto Serif SC", "Microsoft YaHei UI";
+    font-size: 12pt;
     font-weight: 600;
     color: {INK};
 }}
-QLabel#fieldLabel {{ font-size: 8.5pt; color: {SECONDARY_TEXT}; font-weight: 600; }}
+QLabel#fieldLabel {{ font-size: 9pt; color: {SECONDARY_TEXT}; font-weight: 600; }}
 QLabel#muted, QLabel#secondary {{ color: {SECONDARY_TEXT}; }}
-QLabel#bodyText {{ color: {SECONDARY_TEXT}; font-size: 9.5pt; }}
+QLabel#bodyText {{ color: {SECONDARY_TEXT}; font-size: 10pt; }}
 QLabel#cardTitle {{
-    font-family: "Noto Serif SC", "SimSun";
-    font-size: 11.5pt;
+    font-family: "Noto Serif SC", "Microsoft YaHei UI";
+    font-size: 12pt;
     font-weight: 600;
     color: {INK};
 }}
 QLabel#aboutName {{
-    font-family: "Noto Serif SC", "SimSun";
-    font-size: 19pt;
+    font-family: "Noto Serif SC", "Microsoft YaHei UI";
+    font-size: 20pt;
     font-weight: 500;
     color: {INK};
 }}
-QLabel#aboutDescription {{ font-size: 9.5pt; color: {SECONDARY_TEXT}; }}
+QLabel#aboutDescription {{ font-size: 10pt; color: {SECONDARY_TEXT}; }}
+QLabel#aboutPoem {{
+    color: #4F4C43;
+    font-family: "Noto Serif SC", "Microsoft YaHei UI";
+    font-size: 10pt;
+}}
+QLabel#aboutContact {{ color: {PRIMARY_TEXT}; font-size: 10pt; }}
+QLabel#aboutLegal {{ color: {SECONDARY_TEXT}; font-size: 10pt; }}
 
 QStatusBar {{ background: {PAGE_BG}; color: {SECONDARY_TEXT}; border-top: 1px solid {BORDER}; }}
 QStatusBar::item {{ border: none; }}

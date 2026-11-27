@@ -21,7 +21,7 @@ datas = [
 ]
 
 a = Analysis(
-    ['gui/main.py'],
+    [os.path.join(project_root, 'gui', 'main.py')],
     pathex=[project_root],
     binaries=[],
     datas=datas,
@@ -48,7 +48,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='微信聊天记录管理助手',
+    name='微信档案',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -60,7 +60,7 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     icon=os.path.join(project_root, 'assets', 'app.ico'),
-    version=os.path.join(os.path.dirname(os.path.abspath(SPEC)), 'version_info_v1.3.1.txt'),
+    version=os.path.join(os.path.dirname(os.path.abspath(SPEC)), 'version_info_v1.3.2.txt'),
 )
 coll = COLLECT(
     exe,
@@ -69,5 +69,5 @@ coll = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name='微信聊天记录管理助手',
+    name='微信档案',
 )
