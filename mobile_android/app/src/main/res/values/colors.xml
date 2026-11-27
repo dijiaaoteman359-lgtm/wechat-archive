@@ -1,0 +1,10 @@
+<resources>
+    <color name="bone">#F2EEE5</color>
+    <color name="paper">#FBF8F1</color>
+    <color name="ink">#1A1B17</color>
+    <color name="brass">#8A6A3B</color>
+    <color name="line">#D9D2C3</color>
+    <color name="muted">#67655D</color>
+    <color name="danger">#9B4236</color>
+    <color name="icon_bg">#11120F</color>
+</resources>

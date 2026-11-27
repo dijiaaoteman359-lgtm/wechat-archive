@@ -1,29 +1,32 @@
 # 导出结果（含真实聊天记录和媒体文件）
 导出结果/
 
-# Python 缓存
+# Python 虚拟环境与缓存
+.venv/
+.venv-build/
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
 
-# 测试临时目录
-_test_xlsx/
+# 测试临时目录与日志
+tests/_test_xlsx/
+tests/logs/
 _test_search_out*.html
 
 # 微信数据库和密钥（不提交）
 *.db
 *.key
 
-# 备份文件
+# 备份与临时文件
 *.bak
+*.tmp
+~$*
 
 # 本地配置
 .env
 config.local.*
-
-# 调试脚本（含真实路径）
-_check_pi.py
+mobile_android/local.properties
 
 # 编辑器
 .vscode/
@@ -35,5 +38,27 @@ wechatauto_logs/
 # 搜索结果输出
 搜索结果_*.html
 
+# 构建与发布产物
+build/
+dist/
+发布/
+*.apk
+*.exe
+*.zip
+
+# Android 构建缓存
+mobile_android/.gradle/
+mobile_android/app/build/
+mobile_android/build/
+
+# 本地验收记录与历史归档（保留在磁盘，不进入 GitHub）
+docs/验收记录/
+docs/历史归档/
+docs/分析资料/reference/
+
 # 第三方参考资料
 analysis/reference/
+
+# 系统杂项
+Thumbs.db
+desktop.ini

@@ -29,26 +29,37 @@ def search_in_chat(db, user, keyword: str, chat_name: str = "",
     """在单个会话中搜索关键词。
 
     Returns:
-        {"results": [...], "scanned": N, "matched": M, "elapsed": seconds}
+        {"results": [...], "scanned": N, "matched": M, "elapsed": seconds,
+         "error": str|None, "partial": bool}
+
+        error="empty keyword" 表示输入校验错误，不是数据库读取异常。
+        partial=True 表示扫描过程中存在读取失败，结果可能不完整；
+        已取得的 results 会保留。
     """
     kw = (keyword or "").strip().lower()
     if not kw:
         return {"results": [], "scanned": 0, "matched": 0, "elapsed": 0,
-                "error": "empty keyword"}
+                "error": "empty keyword", "partial": False}
 
     results = []
     scanned = 0
     offset = 0
     t0 = time.time()
+    read_error = None
 
     while scanned < max_scan:
         try:
             page = db.get_messages(user, limit=page_size, offset=offset)
-        except Exception:
+        except Exception as e:
+            # 读取失败：保留已取得结果，标记部分失败，不伪装成完整成功
+            read_error = f"读取会话消息失败: {type(e).__name__}"
             break
         if not page:
             break
         for m in page:
+            # 严格扫描上限：达到 max_scan 立即停止处理当前页剩余消息
+            if scanned >= max_scan:
+                break
             scanned += 1
             # 时间过滤
             d = _ts_to_date(m.get("create_time"))
@@ -83,6 +94,8 @@ def search_in_chat(db, user, keyword: str, chat_name: str = "",
         "scanned": scanned,
         "matched": len(results),
         "elapsed": round(time.time() - t0, 2),
+        "error": read_error,
+        "partial": read_error is not None,
     }
 
 
@@ -90,26 +103,66 @@ def search_all_chats(db, keyword: str,
                      chats: Optional[list] = None,
                      start: Optional[str] = None,
                      end: Optional[str] = None,
-                     msg_type: Optional[str] = None) -> dict:
-    """跨会话搜索。chats 为 list_message_chats() 返回的列表。"""
+                     msg_type: Optional[str] = None,
+                     cancel_event=None) -> dict:
+    """跨会话搜索。chats 为 list_message_chats() 返回的列表。
+
+    cancel_event：可选 threading.Event。仅在会话粒度检查——
+    开始下一个会话之前判断；单个 search_in_chat() 执行期间无法中断。
+
+    新增返回字段：
+        error: 汇总错误描述（无则 None）
+        partial: 是否存在部分读取失败或被取消
+        failed_chats: 读取失败的会话 username 列表（稳定标识）
+        cancelled: 是否因取消请求提前终止
+    """
+    kw = (keyword or "").strip()
+    if not kw:
+        # 输入校验错误：不遍历会话、不调用数据源、不计入失败会话
+        return {"results": [], "scanned": 0, "matched": 0, "elapsed": 0,
+                "error": "empty keyword", "partial": False,
+                "failed_chats": [], "cancelled": False}
     if chats is None:
         chats = db.list_message_chats()
     all_results = []
     total_scanned = 0
+    failed_chats = []
+    failed_names = []
+    cancelled = False
     t0 = time.time()
     for c in chats:
-        r = search_in_chat(db, c["username"], keyword,
-                           chat_name=c.get("name", c["username"]),
+        # 会话粒度取消检查：当前会话返回后才生效，不在单会话内打断
+        if cancel_event is not None and cancel_event.is_set():
+            cancelled = True
+            break
+        username = c["username"]
+        display = c.get("name") or username
+        r = search_in_chat(db, username, keyword,
+                           chat_name=display,
                            start=start, end=end, msg_type=msg_type)
         all_results.extend(r["results"])
         total_scanned += r["scanned"]
+        if r.get("partial"):
+            failed_chats.append(username)
+            failed_names.append(display)
     # 按时间倒序
     all_results.sort(key=lambda x: x.get("time", 0), reverse=True)
+    partial = bool(failed_chats) or cancelled
+    if failed_chats:
+        error = f"{len(failed_chats)} 个会话读取失败: {', '.join(failed_names)}"
+    elif cancelled:
+        error = "搜索已取消"
+    else:
+        error = None
     return {
         "results": all_results,
         "scanned": total_scanned,
         "matched": len(all_results),
         "elapsed": round(time.time() - t0, 2),
+        "error": error,
+        "partial": partial,
+        "failed_chats": failed_chats,
+        "cancelled": cancelled,
     }
 
 
