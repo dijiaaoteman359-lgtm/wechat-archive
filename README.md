@@ -2,6 +2,10 @@
 
 面向 Windows 的本地微信 4.x 聊天记录浏览、检索与导出工具，并附带同一套视觉语言的 Android 手机阅读版。所有读取和导出都在本机完成，不上传聊天内容，不修改微信原始数据库。
 
+## 下载
+
+- Windows x64 发布包、版本说明与 SHA-256：见 [GitHub Releases](https://github.com/dijiaaoteman359-lgtm/wechat-archive/releases)。
+
 ## 主要能力
 
 - **真实数据源**：读取本机微信 4.x 的 `xwechat_files` 数据目录，自动检测最近账号；支持在设置页手动指定目录和账号。
@@ -17,7 +21,7 @@
 
 ### 方式一：独立发布版
 
-解压发布 ZIP 后，双击 `微信档案.exe`。不需要安装 Python，也不需要手动安装依赖。
+从 [GitHub Releases](https://github.com/dijiaaoteman359-lgtm/wechat-archive/releases) 下载 `微信档案_v1.3.2_Windows_x64.zip`，解压后双击 `微信档案.exe`。不需要安装 Python，也不需要手动安装依赖。
 
 ### 方式二：源码运行
 

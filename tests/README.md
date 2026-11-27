@@ -23,7 +23,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe .\tests\_test_search.py
 ```
 
-测试脚本会自动把工程根目录加入 `sys.path`，因此无论从工程根目录还是 `tests/` 目录启动，都能导入根目录下的 `gui`、`exporters`、`wechatauto`、`export` 与 `search`。
+测试脚本会自动把工程根目录加入 `sys.path`，因此无论从工程根目录还是 `tests/` 目录启动，都能导入根目录下的 `gui`、`exporters`、`export` 与 `search`；`wechatauto` 由 `requirements.txt` 从 PyPI 安装，不在公开仓库中。
 
 ## 约定
 

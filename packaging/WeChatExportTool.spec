@@ -17,7 +17,7 @@ datas = [
     (os.path.join(project_root, 'README.md'), '.'),
     (os.path.join(project_root, 'docs', '使用说明.txt'), '.'),
     (os.path.join(project_root, 'LICENSE'), '.'),
-    (os.path.join(project_root, 'wechatauto', 'LICENSE'), os.path.join('wechatauto')),
+    (os.path.join(project_root, 'docs', 'NOTICE.txt'), os.path.join('wechatauto')),
 ]
 
 a = Analysis(
